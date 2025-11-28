@@ -168,7 +168,11 @@ const nextConfig = {
     formats: ['image/avif', 'image/webp']
   },
   // Disable source maps in production for smaller bundles
-  productionBrowserSourceMaps: false
+  productionBrowserSourceMaps: false,
+  // Experimental features for better build stability
+  experimental: {
+    optimizePackageImports: ['@radix-ui/react-*', 'lucide-react'],
+  }
 };
 
 module.exports = withPWA(nextConfig);
