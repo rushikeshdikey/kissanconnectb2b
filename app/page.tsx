@@ -10,7 +10,6 @@ import { Badge } from "@/components/ui/badge";
 import {
   Loader2,
   ShoppingCart,
-  Star,
   Phone,
   Store,
   MessageCircle,
@@ -77,8 +76,8 @@ export default function HomePage() {
           <div className="text-center space-y-6 mb-12">
             {/* Main Value Proposition - Bilingual */}
             <div className="inline-flex flex-col gap-2 bg-orange-500 text-white px-6 py-3 rounded-full font-bold text-lg shadow-lg">
-              <span className="text-2xl">⚡ आता मिळवा 20% जास्त किंमत</span>
-              <span className="text-lg">Get 20% Better Prices - No Middleman</span>
+              <span className="text-2xl">⚡ मध्यस्थ नाही, चांगली किंमत</span>
+              <span className="text-lg">No Middleman - Better Prices Direct</span>
             </div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 leading-tight">
@@ -122,25 +121,25 @@ export default function HomePage() {
               </Button>
             </div>
 
-            {/* Quick Stats with Icons */}
+            {/* Key Features */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-8 max-w-4xl mx-auto">
               <div className="bg-white rounded-xl shadow-lg p-4 border-2 border-green-100">
-                <div className="text-4xl font-bold text-green-600">2000+</div>
-                <div className="text-gray-700 font-semibold">खरेदीदार</div>
-                <div className="text-sm text-gray-600">Buyers</div>
+                <div className="text-4xl mb-2">🤝</div>
+                <div className="text-gray-700 font-semibold">थेट विक्री</div>
+                <div className="text-sm text-gray-600">Direct Sales</div>
               </div>
               <div className="bg-white rounded-xl shadow-lg p-4 border-2 border-orange-100">
-                <div className="text-4xl font-bold text-orange-600">₹50L+</div>
-                <div className="text-gray-700 font-semibold">मासिक व्यापार</div>
-                <div className="text-sm text-gray-600">Monthly Sales</div>
+                <div className="text-4xl mb-2">💰</div>
+                <div className="text-gray-700 font-semibold">चांगली किंमत</div>
+                <div className="text-sm text-gray-600">Better Prices</div>
               </div>
               <div className="bg-white rounded-xl shadow-lg p-4 border-2 border-blue-100">
-                <div className="text-4xl font-bold text-blue-600">500+</div>
-                <div className="text-gray-700 font-semibold">दररोज ऑर्डर</div>
-                <div className="text-sm text-gray-600">Daily Orders</div>
+                <div className="text-4xl mb-2">📱</div>
+                <div className="text-gray-700 font-semibold">सोपं ऑर्डरिंग</div>
+                <div className="text-sm text-gray-600">Easy Ordering</div>
               </div>
               <div className="bg-white rounded-xl shadow-lg p-4 border-2 border-purple-100">
-                <div className="text-4xl font-bold text-purple-600">100%</div>
+                <div className="text-4xl mb-2">✅</div>
                 <div className="text-gray-700 font-semibold">पक्की पेमेंट</div>
                 <div className="text-sm text-gray-600">Guaranteed Pay</div>
               </div>
@@ -213,8 +212,8 @@ export default function HomePage() {
                 <div className="flex items-start gap-3 bg-white p-4 rounded-lg shadow-sm">
                   <div className="text-3xl">💰</div>
                   <div>
-                    <div className="font-bold text-lg">20% जास्त किंमत</div>
-                    <div className="text-gray-600">20% better prices</div>
+                    <div className="font-bold text-lg">चांगली किंमत मिळते</div>
+                    <div className="text-gray-600">Better prices received</div>
                   </div>
                 </div>
                 <div className="flex items-start gap-3 bg-white p-4 rounded-lg shadow-sm">
@@ -349,99 +348,6 @@ export default function HomePage() {
                 <div className="text-6xl mb-4">🥬</div>
                 <h3 className="text-xl font-bold mb-2">भाजी विक्रेते</h3>
                 <p className="text-green-100">Vegetable Sellers</p>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      {/* Real Success Stories */}
-      <section className="py-20 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4">
-          <h2 className="text-4xl font-bold text-center mb-4">
-            <span className="text-gray-900">यशोगाथा </span>
-            <span className="text-green-600">Success Stories</span>
-          </h2>
-          <p className="text-xl text-center text-gray-600 mb-12">
-            खरे लोक, खरे अनुभव / Real People, Real Experiences
-          </p>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            <Card className="border-green-200 shadow-lg">
-              <CardContent className="p-6">
-                <div className="flex gap-1 mb-4">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="h-6 w-6 fill-yellow-400 text-yellow-400" />
-                  ))}
-                </div>
-                <p className="text-gray-700 mb-4 text-lg leading-relaxed">
-                  &quot;मी आता रोज 20-25 हॉटेल्सना भाजी पुरवतो. मध्यस्थ नाही म्हणून
-                  महिन्याला ₹15,000 जास्त कमवतो!&quot;
-                </p>
-                <p className="text-gray-600 mb-4 italic">
-                  &quot;Now I supply to 20-25 hotels daily. Earning ₹15,000 more per month without middleman!&quot;
-                </p>
-                <div className="flex items-center gap-3">
-                  <div className="h-14 w-14 bg-green-100 rounded-full flex items-center justify-center text-2xl">
-                    🧑‍🌾
-                  </div>
-                  <div>
-                    <div className="font-bold text-lg">सुरेश पाटील</div>
-                    <div className="text-gray-600">कळमना मार्केट, नागपूर</div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="border-orange-200 shadow-lg">
-              <CardContent className="p-6">
-                <div className="flex gap-1 mb-4">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="h-6 w-6 fill-yellow-400 text-yellow-400" />
-                  ))}
-                </div>
-                <p className="text-gray-700 mb-4 text-lg leading-relaxed">
-                  &quot;आता मोबाईलवरच ऑर्डर येतात. पेमेंट वेळेवर मिळते.
-                  खूप सोपं झालंय!&quot;
-                </p>
-                <p className="text-gray-600 mb-4 italic">
-                  &quot;Orders come on mobile now. Payment on time. Very easy!&quot;
-                </p>
-                <div className="flex items-center gap-3">
-                  <div className="h-14 w-14 bg-orange-100 rounded-full flex items-center justify-center text-2xl">
-                    🧑‍🌾
-                  </div>
-                  <div>
-                    <div className="font-bold text-lg">रमेश देशमुख</div>
-                    <div className="text-gray-600">सिताबर्डी मार्केट</div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="border-blue-200 shadow-lg">
-              <CardContent className="p-6">
-                <div className="flex gap-1 mb-4">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="h-6 w-6 fill-yellow-400 text-yellow-400" />
-                  ))}
-                </div>
-                <p className="text-gray-700 mb-4 text-lg leading-relaxed">
-                  &quot;पहिल्याच महिन्यात 50 नवे ग्राहक मिळाले.
-                  माझा व्यवसाय दुप्पट झाला!&quot;
-                </p>
-                <p className="text-gray-600 mb-4 italic">
-                  &quot;Got 50 new customers in first month. Business doubled!&quot;
-                </p>
-                <div className="flex items-center gap-3">
-                  <div className="h-14 w-14 bg-blue-100 rounded-full flex items-center justify-center text-2xl">
-                    🧑‍🌾
-                  </div>
-                  <div>
-                    <div className="font-bold text-lg">अनिता खंडारे</div>
-                    <div className="text-gray-600">गंधीबाग मार्केट</div>
-                  </div>
-                </div>
               </CardContent>
             </Card>
           </div>
