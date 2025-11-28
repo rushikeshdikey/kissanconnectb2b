@@ -109,7 +109,7 @@ export default function LoginPage() {
 
             <div className="text-xs text-gray-500 bg-yellow-50 p-3 rounded-md">
               <p className="font-semibold mb-1">Note:</p>
-              <p>After signing in with Google, you'll choose whether to register as a Vendor (buyer) or Supplier (seller).</p>
+              <p>After signing in with Google, you&apos;ll choose whether to register as a Vendor (buyer) or Supplier (seller).</p>
             </div>
           </div>
 

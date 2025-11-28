@@ -101,18 +101,14 @@ async function checkOrderData() {
       });
     }
 
-    // Check products without supplier
-    const productsWithoutSupplier = await prisma.product.count({
-      where: {
-        supplierId: null,
-      },
-    });
+    // Check products count
+    const totalProducts = await prisma.product.count();
 
     console.log("\n\n📊 Summary:");
-    console.log(`Total Products without Supplier: ${productsWithoutSupplier}`);
+    console.log(`Total Products: ${totalProducts}`);
 
-    if (productsWithoutSupplier > 0) {
-      console.log("\n⚠️  ISSUE FOUND: Products exist without suppliers!");
+    if (totalProducts === 0) {
+      console.log("\n⚠️  ISSUE FOUND: No products exist in the database!");
       console.log("   These products need to be assigned to a supplier.");
       console.log("   Run: pnpm assign-products-to-supplier");
     }

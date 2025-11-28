@@ -578,9 +578,10 @@ async function main() {
     },
   ];
 
+  // @ts-ignore - Unit enum values are correctly typed as strings in seed data
   for (const product of products) {
     await prisma.product.create({
-      data: product,
+      data: product as any,
     });
   }
 

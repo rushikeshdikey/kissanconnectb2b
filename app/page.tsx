@@ -82,14 +82,14 @@ export default function HomePage() {
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div className="space-y-8">
               <Badge className="bg-green-500 text-white border-0 text-sm px-4 py-2 shadow-lg animate-pulse">
-                🌾 Connecting Nagpur's Fresh Produce Market
+                🌾 Connecting Nagpur&apos;s Fresh Produce Market
               </Badge>
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight animate-fade-in">
                 Fresh Vegetables, <br />
                 <span className="text-green-200 bg-gradient-to-r from-green-200 to-green-100 bg-clip-text text-transparent">Delivered Every Morning</span>
               </h1>
               <p className="text-xl text-green-100 max-w-xl">
-                India's first B2B marketplace connecting restaurants, hotels, and retailers
+                India&apos;s first B2B marketplace connecting restaurants, hotels, and retailers
                 with mandi suppliers. Get farm-fresh produce at wholesale prices with Net-7 credit.
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
@@ -327,7 +327,7 @@ export default function HomePage() {
                 Grow Your Mandi Business Online
               </h2>
               <p className="text-xl text-blue-100 mb-8">
-                Join Nagpur's leading digital marketplace for fresh produce suppliers
+                Join Nagpur&apos;s leading digital marketplace for fresh produce suppliers
               </p>
 
               <div className="space-y-4 mb-8">
@@ -412,7 +412,7 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4">
           <div className="text-center mb-16">
             <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
-              Trusted by Nagpur's Best
+              Trusted by Nagpur&apos;s Best
             </h2>
             <p className="text-xl text-gray-600">
               See what our vendors and suppliers say about us
@@ -428,8 +428,8 @@ export default function HomePage() {
                   ))}
                 </div>
                 <p className="text-gray-700 mb-4">
-                  "Kissan Connect has transformed how we source vegetables. The early morning delivery
-                  ensures we always have fresh produce for our restaurant."
+                  Kissan Connect has transformed how we source vegetables. The early morning delivery
+                  ensures we always have fresh produce for our restaurant.
                 </p>
                 <div className="flex items-center gap-3">
                   <div className="h-12 w-12 bg-green-100 rounded-full flex items-center justify-center">
@@ -451,8 +451,8 @@ export default function HomePage() {
                   ))}
                 </div>
                 <p className="text-gray-700 mb-4">
-                  "As a supplier, this platform has helped me reach hundreds of new customers.
-                  The digital inventory system makes managing my business so much easier."
+                  As a supplier, this platform has helped me reach hundreds of new customers.
+                  The digital inventory system makes managing my business so much easier.
                 </p>
                 <div className="flex items-center gap-3">
                   <div className="h-12 w-12 bg-green-100 rounded-full flex items-center justify-center">
@@ -474,8 +474,8 @@ export default function HomePage() {
                   ))}
                 </div>
                 <p className="text-gray-700 mb-4">
-                  "The Net-7 credit facility is a game-changer for our retail business.
-                  Quality is consistent and pricing is very competitive."
+                  The Net-7 credit facility is a game-changer for our retail business.
+                  Quality is consistent and pricing is very competitive.
                 </p>
                 <div className="flex items-center gap-3">
                   <div className="h-12 w-12 bg-green-100 rounded-full flex items-center justify-center">
@@ -534,7 +534,7 @@ export default function HomePage() {
             <div>
               <h3 className="text-white font-bold text-xl mb-4">Kissan B2B Connect</h3>
               <p className="text-sm">
-                India's first B2B marketplace for fresh produce, connecting vendors with mandi suppliers.
+                India&apos;s first B2B marketplace for fresh produce, connecting vendors with mandi suppliers.
               </p>
             </div>
             <div>
