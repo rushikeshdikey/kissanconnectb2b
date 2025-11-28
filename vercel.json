@@ -1,7 +1,4 @@
 {
-  "buildCommand": "pnpm run build",
-  "devCommand": "pnpm dev",
-  "installCommand": "pnpm install",
   "framework": "nextjs",
   "env": [
     "NEXTAUTH_SECRET",

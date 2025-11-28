@@ -5,11 +5,12 @@
   "packageManager": "pnpm@10.24.0",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "prisma generate && prisma db push --accept-data-loss && next build",
     "start": "next start",
     "lint": "next lint",
     "postinstall": "prisma generate",
     "db:seed": "tsx prisma/seed.ts",
+    "db:push": "prisma db push",
     "create-admin": "tsx scripts/create-admin.ts",
     "check-orders": "tsx scripts/check-order-data.ts",
     "assign-products": "tsx scripts/assign-products.ts",
