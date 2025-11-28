@@ -1,0 +1,89 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { ShoppingCart, MapPin } from "lucide-react";
+import { formatPrice } from "@/lib/utils";
+import { ProductWithRelations } from "@/lib/types";
+import { useCart } from "@/lib/cart-context";
+
+interface ProductCardProps {
+  product: ProductWithRelations;
+}
+
+export function ProductCard({ product }: ProductCardProps) {
+  const { addToCart } = useCart();
+
+  const handleAddToCart = () => {
+    addToCart(product, product.minimumOrder);
+  };
+
+  return (
+    <Card className="overflow-hidden hover:shadow-lg transition-shadow">
+      <Link href={`/products/${product.slug}`}>
+        <div className="relative h-48 bg-gray-100">
+          <Image
+            src={product.image}
+            alt={product.name}
+            fill
+            className="object-cover"
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+          />
+          {product.grade && (
+            <Badge className="absolute top-2 right-2 bg-green-600">Grade {product.grade}</Badge>
+          )}
+        </div>
+      </Link>
+
+      <CardContent className="p-4 space-y-3">
+        <Link href={`/products/${product.slug}`}>
+          <div>
+            <h3 className="font-semibold text-lg text-gray-900 line-clamp-1">
+              {product.name}
+            </h3>
+            <p className="text-sm text-gray-600">{product.nameHindi}</p>
+          </div>
+        </Link>
+
+        <div className="flex items-baseline gap-2">
+          <span className="text-2xl font-bold text-green-700">
+            {formatPrice(product.basePrice)}
+          </span>
+          <span className="text-sm text-gray-500">/ {product.unit.toLowerCase()}</span>
+        </div>
+
+        {product.origin && (
+          <div className="flex items-center gap-1 text-xs text-gray-600">
+            <MapPin className="h-3 w-3" />
+            <span>{product.origin}</span>
+          </div>
+        )}
+
+        <div className="flex items-center justify-between pt-2">
+          <div className="text-xs text-gray-500">
+            Min: {product.minimumOrder} {product.unit.toLowerCase()}
+          </div>
+          <div className="text-xs">
+            {product.stockQuantity > 0 ? (
+              <span className="text-green-600 font-medium">In Stock</span>
+            ) : (
+              <span className="text-red-600">Out of Stock</span>
+            )}
+          </div>
+        </div>
+
+        <Button
+          onClick={handleAddToCart}
+          className="w-full"
+          disabled={!product.isInStock}
+        >
+          <ShoppingCart className="h-4 w-4 mr-2" />
+          Add to Cart
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}

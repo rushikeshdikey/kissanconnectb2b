@@ -1,0 +1,312 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import Image from "next/image";
+import Link from "next/link";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Package,
+  MapPin,
+  Phone,
+  Calendar,
+  Loader2,
+} from "lucide-react";
+import { formatPrice } from "@/lib/utils";
+import toast from "react-hot-toast";
+
+interface OrderItem {
+  id: string;
+  quantity: number;
+  pricePerUnit: number;
+  total: number;
+  product: {
+    id: string;
+    name: string;
+    nameHindi: string;
+    image: string;
+    unit: string;
+    slug: string;
+  };
+}
+
+interface Order {
+  id: string;
+  orderNumber: string;
+  status: string;
+  subtotal: number;
+  total: number;
+  deliveryAddress: any; // JSON object
+  deliveryNotes?: string;
+  paymentMethod: string;
+  paymentStatus: string;
+  createdAt: string;
+  items: OrderItem[];
+  vendor: {
+    user: {
+      phone?: string;
+    };
+  };
+}
+
+export default function OrderDetailPage() {
+  const params = useParams();
+  const router = useRouter();
+  const [order, setOrder] = useState<Order | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchOrder();
+  }, [params.id]);
+
+  const fetchOrder = async () => {
+    try {
+      setLoading(true);
+      const res = await fetch(`/api/orders/${params.id}`);
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to fetch order");
+      }
+
+      setOrder(data.order);
+    } catch (error: any) {
+      console.error("Failed to fetch order:", error);
+      toast.error(error.message || "Failed to load order");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Loader2 className="h-8 w-8 animate-spin text-green-600" />
+      </div>
+    );
+  }
+
+  if (!order) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center p-8">
+        <h1 className="text-2xl font-bold text-gray-800 mb-4">Order Not Found</h1>
+        <Link href="/products">
+          <Button>
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Back to Products
+          </Button>
+        </Link>
+      </div>
+    );
+  }
+
+  const getStatusColor = (status: string) => {
+    const colors: Record<string, string> = {
+      PENDING: "bg-yellow-100 text-yellow-800",
+      CONFIRMED: "bg-blue-100 text-blue-800",
+      PROCESSING: "bg-purple-100 text-purple-800",
+      SHIPPED: "bg-indigo-100 text-indigo-800",
+      DELIVERED: "bg-green-100 text-green-800",
+      CANCELLED: "bg-red-100 text-red-800",
+    };
+    return colors[status] || "bg-gray-100 text-gray-800";
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 pb-24">
+      {/* Header */}
+      <div className="bg-white border-b">
+        <div className="max-w-7xl mx-auto px-4 py-4">
+          <Link href="/products">
+            <Button variant="ghost" size="sm">
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Back to Products
+            </Button>
+          </Link>
+        </div>
+      </div>
+
+      {/* Success Message */}
+      <div className="bg-green-50 border-b border-green-200">
+        <div className="max-w-7xl mx-auto px-4 py-8 text-center">
+          <CheckCircle2 className="h-16 w-16 text-green-600 mx-auto mb-4" />
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">Order Placed Successfully!</h1>
+          <p className="text-gray-600 mb-2">
+            Your order has been confirmed and will be processed soon.
+          </p>
+          <p className="text-sm text-gray-500">Order #{order.orderNumber}</p>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 py-8">
+        <div className="grid lg:grid-cols-3 gap-8">
+          {/* Order Details */}
+          <div className="lg:col-span-2 space-y-6">
+            {/* Order Items */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Package className="h-5 w-5" />
+                  Order Items
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {order.items.map((item) => (
+                  <div key={item.id} className="flex gap-4 pb-4 border-b last:border-0">
+                    <Link href={`/products/${item.product.slug}`} className="flex-shrink-0">
+                      <div className="relative h-20 w-20 bg-gray-100 rounded-lg overflow-hidden">
+                        <Image
+                          src={item.product.image}
+                          alt={item.product.name}
+                          fill
+                          className="object-cover"
+                        />
+                      </div>
+                    </Link>
+
+                    <div className="flex-1">
+                      <Link href={`/products/${item.product.slug}`}>
+                        <h3 className="font-semibold text-gray-900">{item.product.name}</h3>
+                        <p className="text-sm text-gray-600">{item.product.nameHindi}</p>
+                      </Link>
+
+                      <div className="flex items-center gap-4 mt-2 text-sm text-gray-600">
+                        <span>
+                          {item.quantity} {item.product.unit}
+                        </span>
+                        <span>×</span>
+                        <span>{formatPrice(item.pricePerUnit)}</span>
+                        <span className="ml-auto font-semibold text-gray-900">
+                          {formatPrice(item.total)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+
+            {/* Delivery Information */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <MapPin className="h-5 w-5" />
+                  Delivery Information
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div>
+                  <div className="text-sm text-gray-600 mb-1">Delivery Address</div>
+                  <div className="font-medium text-gray-900">
+                    {typeof order.deliveryAddress === 'string'
+                      ? order.deliveryAddress
+                      : order.deliveryAddress?.full ||
+                        `${order.deliveryAddress?.street || ''}, ${order.deliveryAddress?.area || ''}, ${order.deliveryAddress?.city || ''}, ${order.deliveryAddress?.state || ''} - ${order.deliveryAddress?.pincode || ''}`}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="text-sm text-gray-600 mb-1 flex items-center gap-2">
+                    <Phone className="h-4 w-4" />
+                    Contact Phone
+                  </div>
+                  <div className="font-medium text-gray-900">{order.vendor?.user?.phone || 'Not provided'}</div>
+                </div>
+
+                {order.deliveryNotes && (
+                  <div>
+                    <div className="text-sm text-gray-600 mb-1">Delivery Notes</div>
+                    <div className="text-gray-900">{order.deliveryNotes}</div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Order Summary */}
+          <div className="lg:col-span-1">
+            <Card className="sticky top-24">
+              <CardHeader>
+                <CardTitle>Order Summary</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600">Order Number</span>
+                    <span className="font-medium">#{order.orderNumber}</span>
+                  </div>
+
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600 flex items-center gap-2">
+                      <Calendar className="h-4 w-4" />
+                      Order Date
+                    </span>
+                    <span className="font-medium">
+                      {new Date(order.createdAt).toLocaleDateString("en-IN")}
+                    </span>
+                  </div>
+
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600">Status</span>
+                    <Badge className={getStatusColor(order.status)}>{order.status}</Badge>
+                  </div>
+
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600">Payment Method</span>
+                    <span className="font-medium">{order.paymentMethod}</span>
+                  </div>
+
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600">Payment Status</span>
+                    <Badge
+                      className={
+                        order.paymentStatus === "PAID"
+                          ? "bg-green-100 text-green-800"
+                          : "bg-yellow-100 text-yellow-800"
+                      }
+                    >
+                      {order.paymentStatus}
+                    </Badge>
+                  </div>
+                </div>
+
+                <div className="border-t pt-4 space-y-2">
+                  <div className="flex justify-between text-gray-600">
+                    <span>Subtotal</span>
+                    <span>{formatPrice(order.subtotal)}</span>
+                  </div>
+
+                  <div className="flex justify-between text-gray-600">
+                    <span>Delivery</span>
+                    <span className="text-green-600">Free</span>
+                  </div>
+
+                  <div className="border-t pt-2 flex justify-between text-xl font-bold">
+                    <span>Total</span>
+                    <span className="text-green-700">{formatPrice(order.total)}</span>
+                  </div>
+                </div>
+
+                <div className="pt-4 space-y-3">
+                  <Link href="/products">
+                    <Button variant="outline" className="w-full">
+                      Continue Shopping
+                    </Button>
+                  </Link>
+
+                  <p className="text-xs text-gray-500 text-center">
+                    You will receive updates about your order via email
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
