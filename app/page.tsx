@@ -104,9 +104,9 @@ export default function HomePage() {
         mr: "🚀 आता नागपूरमध्ये उपलब्ध",
       },
       headline: {
-        en: "Fresh Mandi to Kitchen – By 8 AM, Every Day",
-        hi: "ताज़ी सब्ज़ियाँ मंडी से किचन तक – हर सुबह 8 बजे तक",
-        mr: "ताजी भाजी मंडीपासून किचनपर्यंत – दररोज सकाळी 8 वाजेपर्यंत",
+        en: "Fresh Mandi to Shop – By 8 AM, Every Day",
+        hi: "ताज़ी सब्ज़ियाँ मंडी से दुकान तक – हर सुबह 8 बजे तक",
+        mr: "ताजी भाजी मंडीपासून दुकानपर्यंत – दररोज सकाळी 8 वाजेपर्यंत",
       },
       subheadline: {
         en: "India's first B2B vegetable marketplace connecting restaurants, hotels & shops directly with farmers & mandi traders",
