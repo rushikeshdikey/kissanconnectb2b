@@ -145,7 +145,7 @@ export default function PrivacyPage() {
           </section>
 
           <section className="mb-8">
-            <h2 className="text-2xl font-bold text-green-700 mb-4">9. Children's Privacy</h2>
+            <h2 className="text-2xl font-bold text-green-700 mb-4">9. Children&apos;s Privacy</h2>
             <p className="text-gray-700 leading-relaxed">
               Our platform is not intended for individuals under 18 years of age. We do not knowingly
               collect information from children.
