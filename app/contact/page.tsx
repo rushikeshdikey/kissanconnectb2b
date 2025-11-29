@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ArrowLeft, Phone, MessageCircle, MapPin, Clock, Mail } from "lucide-react";
+import { ArrowLeft, Phone, MessageCircle, MapPin, Clock } from "lucide-react";
 
 export default function ContactPage() {
   return (
@@ -16,7 +16,7 @@ export default function ContactPage() {
 
         <h1 className="text-4xl font-bold text-gray-900 mb-6">Contact Us</h1>
         <p className="text-xl text-gray-600 mb-12">
-          We're here to help! Reach out to us through any of the channels below.
+          We&apos;re here to help! Reach out to us through any of the channels below.
         </p>
 
         <div className="grid md:grid-cols-2 gap-8 mb-12">
@@ -79,7 +79,7 @@ export default function ContactPage() {
               </div>
               <div>
                 <h3 className="text-2xl font-bold text-gray-900">Operating Hours</h3>
-                <p className="text-gray-600">We're here to serve you</p>
+                <p className="text-gray-600">We&apos;re here to serve you</p>
               </div>
             </div>
 
@@ -120,7 +120,7 @@ export default function ContactPage() {
                 <strong>Service Area:</strong> Nagpur, Maharashtra, India
               </p>
               <p className="text-gray-600">
-                We're proudly serving the Nagpur region with plans to expand to other cities soon.
+                We&apos;re proudly serving the Nagpur region with plans to expand to other cities soon.
                 Stay tuned for updates!
               </p>
             </div>

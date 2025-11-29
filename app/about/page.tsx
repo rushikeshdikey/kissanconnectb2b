@@ -20,7 +20,7 @@ export default function AboutPage() {
             <h2 className="text-2xl font-bold text-green-700 mb-4">Our Mission</h2>
             <p className="text-gray-700 leading-relaxed">
               Kissan B2B Connect is revolutionizing the way fresh produce moves from farm to business in
-              India. We're building a transparent, efficient marketplace that connects vegetable vendors
+              India. We&apos;re building a transparent, efficient marketplace that connects vegetable vendors
               (restaurants, hotels, retail shops) directly with farmers and mandi traders.
             </p>
           </section>
@@ -55,7 +55,7 @@ export default function AboutPage() {
             <h2 className="text-2xl font-bold text-green-700 mb-4">Why Nagpur?</h2>
             <p className="text-gray-700 leading-relaxed">
               Nagpur is our Phase 1 city, chosen for its vibrant food and hospitality industry and
-              proximity to major agricultural regions. We're starting here to perfect our service before
+              proximity to major agricultural regions. We&apos;re starting here to perfect our service before
               expanding to other cities across India.
             </p>
           </section>
@@ -74,7 +74,7 @@ export default function AboutPage() {
           <section>
             <h2 className="text-2xl font-bold text-green-700 mb-4">Join Us</h2>
             <p className="text-gray-700 leading-relaxed mb-6">
-              Whether you're a restaurant looking for reliable fresh produce or a farmer seeking
+              Whether you&apos;re a restaurant looking for reliable fresh produce or a farmer seeking
               predictable demand, Kissan B2B Connect is here to serve you. Join our growing network
               and experience the future of B2B vegetable trading.
             </p>
