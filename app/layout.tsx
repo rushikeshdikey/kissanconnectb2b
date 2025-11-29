@@ -9,8 +9,11 @@ const inter = Inter({ subsets: ["latin"] });
 export const metadata: Metadata = {
   title: "Kissan B2B Connect - Fresh Produce Marketplace Nagpur",
   description:
-    "Nagpur's B2B marketplace connecting restaurants, hotels & retailers with fresh produce suppliers. Order vegetables & fruits with early morning delivery (5-8 AM). Net-7 credit available.",
+    "Nagpur's B2B marketplace connecting restaurants, hotels & retailers with fresh produce suppliers. Order vegetables & fruits with early morning delivery (5-8 AM). Net-2 credit available.",
   manifest: "/manifest.json",
+  icons: {
+    icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🌾</text></svg>",
+  },
   themeColor: "#16a34a",
   appleWebApp: {
     capable: true,

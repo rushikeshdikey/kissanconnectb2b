@@ -58,6 +58,10 @@ export default withAuth(
         if (
           path === "/" ||
           path.startsWith("/login") ||
+          path.startsWith("/about") ||
+          path.startsWith("/terms") ||
+          path.startsWith("/privacy") ||
+          path.startsWith("/contact") ||
           path.startsWith("/api/auth") ||
           path.startsWith("/_next") ||
           path.startsWith("/favicon")
