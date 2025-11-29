@@ -5,10 +5,56 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { LogOut } from "lucide-react";
+import { LogOut, ShoppingCart } from "lucide-react";
 import { signOut } from "next-auth/react";
-import { CartProvider } from "@/lib/cart-context";
+import { CartProvider, useCart } from "@/lib/cart-context";
 import { VendorBottomNav } from "@/components/layout/vendor-nav";
+import { Badge } from "@/components/ui/badge";
+
+function TopNavigation({ userName }: { userName: string }) {
+  const { getTotalItems } = useCart();
+  const itemCount = getTotalItems();
+
+  return (
+    <nav className="bg-white border-b">
+      <div className="max-w-7xl mx-auto px-4">
+        <div className="flex items-center justify-between h-16">
+          <Link href="/" className="flex items-center gap-2">
+            <span className="text-2xl">🌾</span>
+            <span className="font-bold text-green-800">Kissan B2B</span>
+          </Link>
+
+          <div className="flex items-center gap-4">
+            {/* Desktop Cart Button */}
+            <Link href="/cart" className="hidden md:block">
+              <Button variant="outline" size="sm" className="relative">
+                <ShoppingCart className="h-4 w-4 mr-2" />
+                <span>Cart</span>
+                {itemCount > 0 && (
+                  <Badge className="absolute -top-2 -right-2 h-5 w-5 flex items-center justify-center p-0 text-xs bg-green-600">
+                    {itemCount}
+                  </Badge>
+                )}
+              </Button>
+            </Link>
+
+            <span className="text-sm text-gray-600 hidden sm:block">
+              Welcome, {userName}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => signOut({ callbackUrl: "/login" })}
+            >
+              <LogOut className="h-4 w-4 sm:mr-2" />
+              <span className="hidden sm:inline">Logout</span>
+            </Button>
+          </div>
+        </div>
+      </div>
+    </nav>
+  );
+}
 
 export default function VendorLayout({ children }: { children: React.ReactNode }) {
   const { data: session, status } = useSession();
@@ -32,30 +78,7 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
     <CartProvider>
       <div className="min-h-screen bg-gray-50">
         {/* Top Navigation */}
-        <nav className="bg-white border-b">
-          <div className="max-w-7xl mx-auto px-4">
-            <div className="flex items-center justify-between h-16">
-              <Link href="/" className="flex items-center gap-2">
-                <span className="text-2xl">🌾</span>
-                <span className="font-bold text-green-800">Kissan B2B</span>
-              </Link>
-
-              <div className="flex items-center gap-4">
-                <span className="text-sm text-gray-600 hidden sm:block">
-                  Welcome, {session.user.name}
-                </span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => signOut({ callbackUrl: "/login" })}
-                >
-                  <LogOut className="h-4 w-4 sm:mr-2" />
-                  <span className="hidden sm:inline">Logout</span>
-                </Button>
-              </div>
-            </div>
-          </div>
-        </nav>
+        <TopNavigation userName={session.user.name || "User"} />
 
         {/* Main Content */}
         <main>{children}</main>
