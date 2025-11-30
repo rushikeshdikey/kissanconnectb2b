@@ -195,6 +195,7 @@ model Product {
   updatedAt        DateTime
   Favorite         Favorite[]
   OrderItem        OrderItem[]
+  BulkPricing      BulkPricing[]
   Category         Category          @relation(fields: [categoryId], references: [id])
   Supplier         Supplier          @relation(fields: [supplierId], references: [id], onDelete: Cascade)
   ProductAnalytics ProductAnalytics?
@@ -204,6 +205,21 @@ model Product {
   @@index([isInStock])
   @@index([slug])
   @@index([supplierId])
+}
+
+model BulkPricing {
+  id           String   @id @default(cuid())
+  productId    String
+  minQuantity  Int // e.g., 50 kg
+  maxQuantity  Int? // e.g., 100 kg (null for unlimited)
+  pricePerUnit Int // in paise
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@index([minQuantity])
 }
 
 model ProductAnalytics {
