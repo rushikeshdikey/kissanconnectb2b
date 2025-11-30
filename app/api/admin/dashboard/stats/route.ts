@@ -41,7 +41,7 @@ export async function GET(req: NextRequest) {
     // Get all orders
     const allOrders = await prisma.order.findMany({
       include: {
-        items: true,
+        OrderItem: true,
       },
     });
 
