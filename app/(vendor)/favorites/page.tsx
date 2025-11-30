@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { ProductCard } from "@/components/product/product-card";
 import { Loader2, Heart, ShoppingBag } from "lucide-react";
 import { ProductWithRelations } from "@/lib/types";
+import { useFavorites } from "@/lib/favorites-context";
 import toast from "react-hot-toast";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -18,10 +19,11 @@ interface FavoriteWithProduct {
 export default function FavoritesPage() {
   const [favorites, setFavorites] = useState<FavoriteWithProduct[]>([]);
   const [loading, setLoading] = useState(true);
+  const { favorites: favoriteIds } = useFavorites();
 
   useEffect(() => {
     fetchFavorites();
-  }, []);
+  }, [favoriteIds]); // Re-fetch when favorites change
 
   const fetchFavorites = async () => {
     try {

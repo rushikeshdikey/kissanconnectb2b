@@ -41,7 +41,7 @@ function TopNavigation({ userName }: { userName: string }) {
                 </Button>
               </Link>
               <Link href="/cart">
-                <Button variant="outline" size="sm" className="relative">
+                <Button variant="ghost" size="sm" className="relative">
                   <ShoppingCart className="h-4 w-4 mr-2" />
                   <span>Cart</span>
                   {itemCount > 0 && (
