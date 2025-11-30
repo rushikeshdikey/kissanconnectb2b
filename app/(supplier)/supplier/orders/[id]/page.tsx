@@ -18,11 +18,14 @@ import {
   XCircle,
   Loader2,
   TrendingUp,
+  Download,
+  Printer,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { formatPrice } from "@/lib/utils";
 import toast from "react-hot-toast";
+import { downloadInvoice, printInvoice } from "@/lib/invoice-generator";
 
 interface OrderItem {
   id: string;
@@ -44,19 +47,33 @@ interface Order {
   orderNumber: string;
   status: string;
   totalAmount: number;
-  deliveryAddress: string;
+  subtotal: number;
+  deliveryFee: number;
+  tax: number;
+  discount: number;
+  total: number;
+  deliveryAddress: string | any;
+  deliverySlot: string;
   contactPhone: string;
   paymentMethod: string;
+  paymentStatus: string;
   createdAt: string;
   items: OrderItem[];
   vendor: {
     businessName: string;
     address: any;
+    gstNumber?: string;
     user: {
       name: string;
       email: string;
       phone: string | null;
     };
+  };
+  supplier: {
+    businessName: string;
+    address: any;
+    gstNumber?: string;
+    fssaiNumber?: string;
   };
 }
 
@@ -148,6 +165,77 @@ export default function SupplierOrderDetailPage() {
     }
   };
 
+  const handleDownloadInvoice = () => {
+    if (!order) return;
+
+    try {
+      const invoiceData = {
+        orderNumber: order.orderNumber,
+        createdAt: new Date(order.createdAt),
+        vendor: order.vendor,
+        supplier: order.supplier,
+        items: order.items.map(item => ({
+          name: item.product.name,
+          nameHindi: item.product.nameHindi,
+          quantity: item.quantity,
+          unit: item.product.unit,
+          pricePerUnit: item.pricePerUnit,
+          total: item.totalPrice,
+        })),
+        subtotal: order.subtotal || order.totalAmount,
+        deliveryFee: order.deliveryFee || 0,
+        tax: order.tax || 0,
+        discount: order.discount || 0,
+        total: order.total || order.totalAmount,
+        deliveryAddress: order.deliveryAddress,
+        deliverySlot: new Date(order.deliverySlot || order.createdAt),
+        paymentMethod: order.paymentMethod,
+        paymentStatus: order.paymentStatus || "PENDING",
+      };
+
+      downloadInvoice(invoiceData);
+      toast.success("Invoice downloaded successfully!");
+    } catch (error) {
+      console.error("Download invoice error:", error);
+      toast.error("Failed to download invoice");
+    }
+  };
+
+  const handlePrintInvoice = () => {
+    if (!order) return;
+
+    try {
+      const invoiceData = {
+        orderNumber: order.orderNumber,
+        createdAt: new Date(order.createdAt),
+        vendor: order.vendor,
+        supplier: order.supplier,
+        items: order.items.map(item => ({
+          name: item.product.name,
+          nameHindi: item.product.nameHindi,
+          quantity: item.quantity,
+          unit: item.product.unit,
+          pricePerUnit: item.pricePerUnit,
+          total: item.totalPrice,
+        })),
+        subtotal: order.subtotal || order.totalAmount,
+        deliveryFee: order.deliveryFee || 0,
+        tax: order.tax || 0,
+        discount: order.discount || 0,
+        total: order.total || order.totalAmount,
+        deliveryAddress: order.deliveryAddress,
+        deliverySlot: new Date(order.deliverySlot || order.createdAt),
+        paymentMethod: order.paymentMethod,
+        paymentStatus: order.paymentStatus || "PENDING",
+      };
+
+      printInvoice(invoiceData);
+    } catch (error) {
+      console.error("Print invoice error:", error);
+      toast.error("Failed to print invoice");
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
@@ -217,14 +305,24 @@ export default function SupplierOrderDetailPage() {
             })}
           </p>
         </div>
-        <Badge
-          className={`${
-            statusColors[order.status as keyof typeof statusColors]
-          } text-lg px-4 py-2`}
-        >
-          {StatusIcon && <StatusIcon className="h-4 w-4 mr-2" />}
-          {order.status.replace(/_/g, " ")}
-        </Badge>
+        <div className="flex items-center gap-3">
+          <Button variant="outline" size="sm" onClick={handlePrintInvoice}>
+            <Printer className="h-4 w-4 mr-2" />
+            Print Invoice
+          </Button>
+          <Button variant="outline" size="sm" onClick={handleDownloadInvoice}>
+            <Download className="h-4 w-4 mr-2" />
+            Download Invoice
+          </Button>
+          <Badge
+            className={`${
+              statusColors[order.status as keyof typeof statusColors]
+            } text-lg px-4 py-2`}
+          >
+            {StatusIcon && <StatusIcon className="h-4 w-4 mr-2" />}
+            {order.status.replace(/_/g, " ")}
+          </Badge>
+        </div>
       </div>
 
       {/* Order Timeline */}

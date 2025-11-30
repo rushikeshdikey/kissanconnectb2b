@@ -32,7 +32,7 @@ export async function GET(req: NextRequest) {
         where,
         include: {
           category: true,
-          supplier: {
+          Supplier: {
             select: {
               businessName: true,
               mandi: true,

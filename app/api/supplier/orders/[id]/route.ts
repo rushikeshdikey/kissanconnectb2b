@@ -78,8 +78,23 @@ export async function GET(
       totalAmount,
       deliveryAddress,
       contactPhone,
+      supplier: {
+        businessName: supplier.businessName,
+        address: supplier.address,
+        gstNumber: supplier.gstNumber,
+        fssaiNumber: supplier.fssaiNumber,
+      },
+      vendor: {
+        businessName: order.Vendor.businessName,
+        address: order.Vendor.address,
+        gstNumber: order.Vendor.gstNumber,
+        user: order.Vendor.User,
+      },
       items: order.OrderItem.map((item) => ({
         ...item,
+        name: item.product.name,
+        nameHindi: item.product.nameHindi,
+        unit: item.product.unit,
         totalPrice: item.total,
       })),
     };
@@ -207,15 +222,30 @@ export async function PATCH(
       typeof updatedOrder.deliveryAddress === "string"
         ? updatedOrder.deliveryAddress
         : JSON.stringify(updatedOrder.deliveryAddress);
-    const contactPhone = updatedOrder.Vendor.user.phone || "";
+    const contactPhone = updatedOrder.Vendor.User.phone || "";
 
     const formattedOrder = {
       ...updatedOrder,
       totalAmount,
       deliveryAddress,
       contactPhone,
+      supplier: {
+        businessName: supplier.businessName,
+        address: supplier.address,
+        gstNumber: supplier.gstNumber,
+        fssaiNumber: supplier.fssaiNumber,
+      },
+      vendor: {
+        businessName: updatedOrder.Vendor.businessName,
+        address: updatedOrder.Vendor.address,
+        gstNumber: updatedOrder.Vendor.gstNumber,
+        user: updatedOrder.Vendor.User,
+      },
       items: updatedOrder.OrderItem.map((item) => ({
         ...item,
+        name: item.product.name,
+        nameHindi: item.product.nameHindi,
+        unit: item.product.unit,
         totalPrice: item.total,
       })),
     };
