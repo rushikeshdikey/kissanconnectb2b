@@ -47,7 +47,7 @@ interface Order {
   id: string;
   orderNumber: string;
   status: string;
-  totalAmount: number;
+  total: number;
   deliveryAddress: string;
   contactPhone: string;
   paymentMethod: string;
@@ -277,7 +277,7 @@ export default function VendorOrdersPage() {
                             </span>
                             <span className="text-gray-400">•</span>
                             <span className="text-sm font-semibold text-green-700">
-                              {formatPrice(order.totalAmount)}
+                              {formatPrice(order.total)}
                             </span>
                           </div>
                         </div>

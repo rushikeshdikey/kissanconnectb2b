@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { LogOut, ShoppingCart } from "lucide-react";
+import { LogOut, ShoppingCart, Heart, ListOrdered, User } from "lucide-react";
 import { signOut } from "next-auth/react";
 import { CartProvider, useCart } from "@/lib/cart-context";
 import { FavoriteProvider } from "@/lib/favorites-context";
@@ -26,18 +26,38 @@ function TopNavigation({ userName }: { userName: string }) {
           </Link>
 
           <div className="flex items-center gap-4">
-            {/* Desktop Cart Button */}
-            <Link href="/cart" className="hidden md:block">
-              <Button variant="outline" size="sm" className="relative">
-                <ShoppingCart className="h-4 w-4 mr-2" />
-                <span>Cart</span>
-                {itemCount > 0 && (
-                  <Badge className="absolute -top-2 -right-2 h-5 w-5 flex items-center justify-center p-0 text-xs bg-green-600">
-                    {itemCount}
-                  </Badge>
-                )}
-              </Button>
-            </Link>
+            {/* Desktop Navigation Links */}
+            <div className="hidden md:flex items-center gap-2">
+              <Link href="/favorites">
+                <Button variant="ghost" size="sm">
+                  <Heart className="h-4 w-4 mr-2" />
+                  <span>Favorites</span>
+                </Button>
+              </Link>
+              <Link href="/orders">
+                <Button variant="ghost" size="sm">
+                  <ListOrdered className="h-4 w-4 mr-2" />
+                  <span>Orders</span>
+                </Button>
+              </Link>
+              <Link href="/cart">
+                <Button variant="outline" size="sm" className="relative">
+                  <ShoppingCart className="h-4 w-4 mr-2" />
+                  <span>Cart</span>
+                  {itemCount > 0 && (
+                    <Badge className="absolute -top-2 -right-2 h-5 w-5 flex items-center justify-center p-0 text-xs bg-green-600">
+                      {itemCount}
+                    </Badge>
+                  )}
+                </Button>
+              </Link>
+              <Link href="/profile">
+                <Button variant="ghost" size="sm">
+                  <User className="h-4 w-4 mr-2" />
+                  <span>Profile</span>
+                </Button>
+              </Link>
+            </div>
 
             <span className="text-sm text-gray-600 hidden sm:block">
               Welcome, {userName}

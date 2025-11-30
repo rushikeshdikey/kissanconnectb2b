@@ -29,8 +29,8 @@ export function FavoriteProvider({ children }: { children: ReactNode }) {
       const res = await fetch("/api/favorites");
       if (res.ok) {
         const data = await res.json();
-        const favoriteIds = new Set(
-          data.favorites.map((fav: any) => fav.productId)
+        const favoriteIds = new Set<string>(
+          data.favorites.map((fav: any) => fav.productId as string)
         );
         setFavorites(favoriteIds);
       }
