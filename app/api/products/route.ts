@@ -35,7 +35,7 @@ export async function GET(req: NextRequest) {
           Supplier: {
             select: {
               businessName: true,
-              mandi: true,
+              Mandi: true,
             },
           },
         },

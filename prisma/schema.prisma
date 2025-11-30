@@ -8,7 +8,7 @@ datasource db {
 }
 
 model Account {
-  id                String  @id
+  id String  @id @default(cuid())
   userId            String
   type              String
   provider          String
@@ -26,7 +26,7 @@ model Account {
 }
 
 model ActivityLog {
-  id        String       @id
+  id        String       @id @default(cuid())
   userId    String
   action    ActivityType
   entity    String
@@ -41,7 +41,7 @@ model ActivityLog {
 }
 
 model Category {
-  id          String    @id
+  id          String    @id @default(cuid())
   name        String
   nameHindi   String
   slug        String    @unique
@@ -50,7 +50,7 @@ model Category {
   sortOrder   Int       @default(0)
   isActive    Boolean   @default(true)
   createdAt   DateTime  @default(now())
-  updatedAt   DateTime
+  updatedAt         DateTime      @updatedAt
   Product     Product[]
 
   @@index([isActive])
@@ -58,7 +58,7 @@ model Category {
 }
 
 model DailyMetrics {
-  id                String   @id
+  id                String   @id @default(cuid())
   date              DateTime @unique
   totalOrders       Int      @default(0)
   totalRevenue      Int      @default(0)
@@ -72,7 +72,7 @@ model DailyMetrics {
 }
 
 model Favorite {
-  id        String   @id
+  id        String   @id @default(cuid())
   vendorId  String
   productId String
   createdAt DateTime @default(now())
@@ -85,7 +85,7 @@ model Favorite {
 }
 
 model Mandi {
-  id        String     @id
+  id        String     @id @default(cuid())
   name      String
   city      String
   state     String
@@ -97,7 +97,7 @@ model Mandi {
 }
 
 model Notification {
-  id        String           @id
+  id        String           @id @default(cuid())
   userId    String
   title     String
   message   String
@@ -111,7 +111,7 @@ model Notification {
 }
 
 model Order {
-  id                String        @id
+  id                String        @id @default(cuid())
   orderNumber       String        @unique
   vendorId          String
   supplierId        String
@@ -140,7 +140,7 @@ model Order {
   hasIssue          Boolean       @default(false)
   issueDetails      String?
   createdAt         DateTime      @default(now())
-  updatedAt         DateTime
+  updatedAt         DateTime      @updatedAt
   Supplier          Supplier      @relation(fields: [supplierId], references: [id])
   Vendor            Vendor        @relation(fields: [vendorId], references: [id])
   OrderItem         OrderItem[]
@@ -154,7 +154,7 @@ model Order {
 }
 
 model OrderItem {
-  id           String  @id
+  id String  @id @default(cuid())
   orderId      String
   productId    String
   quantity     Int
@@ -172,7 +172,7 @@ model OrderItem {
 }
 
 model Product {
-  id               String            @id
+  id               String            @id @default(cuid())
   name             String
   nameHindi        String
   nameLocal        String?
@@ -192,7 +192,7 @@ model Product {
   searchTerms      String[]
   isActive         Boolean           @default(true)
   createdAt        DateTime          @default(now())
-  updatedAt        DateTime
+  updatedAt         DateTime      @updatedAt
   Favorite         Favorite[]
   OrderItem        OrderItem[]
   BulkPricing      BulkPricing[]
@@ -223,7 +223,7 @@ model BulkPricing {
 }
 
 model ProductAnalytics {
-  id                String    @id
+  id                String    @id @default(cuid())
   productId         String    @unique
   totalOrders       Int       @default(0)
   totalQuantitySold Int       @default(0)
@@ -235,7 +235,7 @@ model ProductAnalytics {
   conversionRate    Float     @default(0)
   lastOrderedAt     DateTime?
   trendingScore     Float     @default(0)
-  updatedAt         DateTime
+  updatedAt         DateTime      @updatedAt
   Product           Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   @@index([totalRevenue])
@@ -243,7 +243,7 @@ model ProductAnalytics {
 }
 
 model Session {
-  id           String   @id
+  id           String   @id @default(cuid())
   sessionToken String   @unique
   userId       String
   expires      DateTime
@@ -251,7 +251,7 @@ model Session {
 }
 
 model Supplier {
-  id                String             @id
+  id                String             @id @default(cuid())
   userId            String             @unique
   businessName      String
   type              SupplierType
@@ -264,7 +264,7 @@ model Supplier {
   isVerified        Boolean            @default(false)
   isActive          Boolean            @default(true)
   createdAt         DateTime           @default(now())
-  updatedAt         DateTime
+  updatedAt         DateTime      @updatedAt
   Order             Order[]
   Product           Product[]
   Mandi             Mandi?             @relation(fields: [mandiId], references: [id])
@@ -277,7 +277,7 @@ model Supplier {
 }
 
 model SupplierAnalytics {
-  id                 String   @id
+  id                 String   @id @default(cuid())
   supplierId         String   @unique
   totalRevenue       Int      @default(0)
   monthlyRevenue     Int      @default(0)
@@ -286,12 +286,12 @@ model SupplierAnalytics {
   averageOrderValue  Int      @default(0)
   onTimeDeliveryRate Float    @default(100)
   topSellingProducts String[]
-  updatedAt          DateTime
+  updatedAt         DateTime      @updatedAt
   Supplier           Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
 }
 
 model User {
-  id            String    @id
+  id            String    @id @default(cuid())
   name          String?
   email         String?   @unique
   emailVerified DateTime?
@@ -301,7 +301,7 @@ model User {
   password      String?
   role          UserRole  @default(VENDOR)
   createdAt     DateTime  @default(now())
-  updatedAt     DateTime
+  updatedAt         DateTime      @updatedAt
   Account       Account[]
   Session       Session[]
   Supplier      Supplier?
@@ -312,7 +312,7 @@ model User {
 }
 
 model Vendor {
-  id              String           @id
+  id              String           @id @default(cuid())
   userId          String           @unique
   businessName    String
   businessType    BusinessType
@@ -326,7 +326,7 @@ model Vendor {
   isActive        Boolean          @default(true)
   language        String           @default("hi")
   createdAt       DateTime         @default(now())
-  updatedAt       DateTime
+  updatedAt         DateTime      @updatedAt
   Favorite        Favorite[]
   Order           Order[]
   User            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -337,7 +337,7 @@ model Vendor {
 }
 
 model VendorAnalytics {
-  id                String    @id
+  id                String    @id @default(cuid())
   vendorId          String    @unique
   totalOrders       Int       @default(0)
   completedOrders   Int       @default(0)
@@ -348,7 +348,7 @@ model VendorAnalytics {
   lastOrderDate     DateTime?
   creditUtilization Float     @default(0)
   paymentScore      Int       @default(100)
-  updatedAt         DateTime
+  updatedAt         DateTime      @updatedAt
   Vendor            Vendor    @relation(fields: [vendorId], references: [id], onDelete: Cascade)
 
   @@index([orderFrequency])

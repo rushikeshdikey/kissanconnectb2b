@@ -128,7 +128,7 @@ export async function POST(req: NextRequest) {
         include: {
           OrderItem: {
             include: {
-              product: {
+              Product: {
                 include: {
                   Category: true,
                   Supplier: true,
@@ -216,10 +216,10 @@ export async function GET(req: NextRequest) {
       include: {
         OrderItem: {
           include: {
-            product: {
+            Product: {
               include: {
-                category: true,
-                supplier: true,
+                Category: true,
+                Supplier: true,
               },
             },
           },

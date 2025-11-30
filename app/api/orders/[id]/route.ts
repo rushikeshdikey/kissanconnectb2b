@@ -32,7 +32,7 @@ export async function GET(
       include: {
         OrderItem: {
           include: {
-            product: {
+            Product: {
               select: {
                 id: true,
                 name: true,

@@ -41,7 +41,7 @@ export async function GET(req: NextRequest) {
       include: {
         OrderItem: {
           include: {
-            product: {
+            Product: {
               select: {
                 id: true,
                 name: true,

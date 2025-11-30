@@ -30,7 +30,7 @@ export async function GET(
         supplierId: supplier.id,
       },
       include: {
-        category: true,
+        Category: true,
       },
     });
 
@@ -90,7 +90,7 @@ export async function PATCH(
         }),
       },
       include: {
-        category: true,
+        Category: true,
       },
     });
 

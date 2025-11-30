@@ -44,7 +44,7 @@ export async function GET(
         },
         OrderItem: {
           include: {
-            product: {
+            Product: {
               select: {
                 id: true,
                 name: true,
@@ -92,9 +92,9 @@ export async function GET(
       },
       items: order.OrderItem.map((item) => ({
         ...item,
-        name: item.product.name,
-        nameHindi: item.product.nameHindi,
-        unit: item.product.unit,
+        name: item.Product.name,
+        nameHindi: item.Product.nameHindi,
+        unit: item.Product.unit,
         totalPrice: item.total,
       })),
     };
@@ -199,7 +199,7 @@ export async function PATCH(
         },
         OrderItem: {
           include: {
-            product: {
+            Product: {
               select: {
                 id: true,
                 name: true,
@@ -243,9 +243,9 @@ export async function PATCH(
       },
       items: updatedOrder.OrderItem.map((item) => ({
         ...item,
-        name: item.product.name,
-        nameHindi: item.product.nameHindi,
-        unit: item.product.unit,
+        name: item.Product.name,
+        nameHindi: item.Product.nameHindi,
+        unit: item.Product.unit,
         totalPrice: item.total,
       })),
     };

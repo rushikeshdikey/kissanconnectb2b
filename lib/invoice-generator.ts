@@ -62,19 +62,19 @@ export function generateInvoicePDF(data: InvoiceData): jsPDF {
 
   // Title
   doc.setFontSize(20);
-  doc.setFont(undefined, 'bold');
+  doc.setFont('Helvetica', 'bold');
   doc.text('🌾 KISSAN B2B CONNECT', pageWidth / 2, y, { align: 'center' });
 
   y += 8;
   doc.setFontSize(10);
-  doc.setFont(undefined, 'normal');
+  doc.setFont('Helvetica', 'normal');
   doc.text('TAX INVOICE', pageWidth / 2, y, { align: 'center' });
 
   y += 10;
 
   // Invoice details box
   doc.setFontSize(9);
-  doc.setFont(undefined, 'bold');
+  doc.setFont('Helvetica', 'bold');
   doc.text(`Invoice No: ${data.orderNumber}`, 15, y);
   doc.text(`Date: ${new Date(data.createdAt).toLocaleDateString('en-IN')}`, pageWidth - 15, y, { align: 'right' });
 
@@ -85,10 +85,10 @@ export function generateInvoicePDF(data: InvoiceData): jsPDF {
   const rightCol = pageWidth / 2 + 5;
 
   // Supplier (From)
-  doc.setFont(undefined, 'bold');
+  doc.setFont('Helvetica', 'bold');
   doc.text('FROM (Supplier):', leftCol, y);
   y += 5;
-  doc.setFont(undefined, 'normal');
+  doc.setFont('Helvetica', 'normal');
   doc.setFontSize(8);
   doc.text(data.supplier.businessName, leftCol, y);
   y += 4;
@@ -109,10 +109,10 @@ export function generateInvoicePDF(data: InvoiceData): jsPDF {
 
   // Vendor (To)
   doc.setFontSize(9);
-  doc.setFont(undefined, 'bold');
+  doc.setFont('Helvetica', 'bold');
   doc.text('TO (Buyer):', rightCol, yRight);
   yRight += 5;
-  doc.setFont(undefined, 'normal');
+  doc.setFont('Helvetica', 'normal');
   doc.setFontSize(8);
   doc.text(data.vendor.businessName, rightCol, yRight);
   yRight += 4;
@@ -128,10 +128,10 @@ export function generateInvoicePDF(data: InvoiceData): jsPDF {
 
   // Delivery Details
   doc.setFontSize(9);
-  doc.setFont(undefined, 'bold');
+  doc.setFont('Helvetica', 'bold');
   doc.text('DELIVERY DETAILS:', leftCol, y);
   y += 5;
-  doc.setFont(undefined, 'normal');
+  doc.setFont('Helvetica', 'normal');
   doc.setFontSize(8);
   const deliveryAddr = formatAddress(data.deliveryAddress);
   const deliveryLines = doc.splitTextToSize(`Address: ${deliveryAddr}`, pageWidth - 30);
@@ -145,7 +145,7 @@ export function generateInvoicePDF(data: InvoiceData): jsPDF {
   doc.setFillColor(34, 197, 94); // Green color
   doc.rect(leftCol, y, pageWidth - 30, 7, 'F');
   doc.setTextColor(255, 255, 255);
-  doc.setFont(undefined, 'bold');
+  doc.setFont('Helvetica', 'bold');
   doc.setFontSize(8);
   doc.text('#', leftCol + 2, y + 5);
   doc.text('Item', leftCol + 10, y + 5);
@@ -155,7 +155,7 @@ export function generateInvoicePDF(data: InvoiceData): jsPDF {
 
   y += 10;
   doc.setTextColor(0, 0, 0);
-  doc.setFont(undefined, 'normal');
+  doc.setFont('Helvetica', 'normal');
 
   // Items
   data.items.forEach((item, index) => {
@@ -177,7 +177,7 @@ export function generateInvoicePDF(data: InvoiceData): jsPDF {
   y += 7;
 
   // Totals
-  doc.setFont(undefined, 'normal');
+  doc.setFont('Helvetica', 'normal');
   const totalsX = pageWidth - 80;
   doc.text('Subtotal:', totalsX, y);
   doc.text(formatCurrency(data.subtotal), pageWidth - 20, y, { align: 'right' });
@@ -202,7 +202,7 @@ export function generateInvoicePDF(data: InvoiceData): jsPDF {
   }
 
   y += 2;
-  doc.setFont(undefined, 'bold');
+  doc.setFont('Helvetica', 'bold');
   doc.setFontSize(10);
   doc.text('TOTAL:', totalsX, y);
   doc.text(formatCurrency(data.total), pageWidth - 20, y, { align: 'right' });
@@ -211,14 +211,14 @@ export function generateInvoicePDF(data: InvoiceData): jsPDF {
 
   // Payment Info
   doc.setFontSize(8);
-  doc.setFont(undefined, 'normal');
+  doc.setFont('Helvetica', 'normal');
   doc.text(`Payment Method: ${data.paymentMethod}`, leftCol, y);
   doc.text(`Payment Status: ${data.paymentStatus}`, leftCol + 60, y);
 
   // Footer
   y = doc.internal.pageSize.getHeight() - 20;
   doc.setFontSize(7);
-  doc.setFont(undefined, 'italic');
+  doc.setFont('Helvetica', 'italic');
   doc.setTextColor(100, 100, 100);
   doc.text('This is a computer-generated invoice and does not require a signature.', pageWidth / 2, y, { align: 'center' });
   y += 4;

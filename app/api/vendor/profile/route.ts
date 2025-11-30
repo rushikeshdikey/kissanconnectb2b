@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
     const vendor = await prisma.vendor.findUnique({
       where: { userId: session.user.id },
       include: {
-        user: {
+        User: {
           select: {
             phone: true,
           },
@@ -29,7 +29,7 @@ export async function GET(req: NextRequest) {
     // Include contactPhone from user for backwards compatibility with frontend
     const vendorWithPhone = {
       ...vendor,
-      contactPhone: vendor.user.phone || "",
+      contactPhone: vendor.User.phone || "",
     };
 
     return NextResponse.json({ vendor: vendorWithPhone });

@@ -14,12 +14,12 @@ async function assignProductsToSupplier() {
     // Get your supplier account (the one you're logged in with)
     const yourSupplier = await prisma.supplier.findFirst({
       where: {
-        user: {
+        User: {
           email: "2024mb21158@wilp.bits-pilani.ac.in",
         },
       },
       include: {
-        user: {
+        User: {
           select: {
             name: true,
             email: true,
@@ -36,8 +36,8 @@ async function assignProductsToSupplier() {
 
     console.log("✅ Found Your Supplier Account:");
     console.log("   Business Name:", yourSupplier.businessName);
-    console.log("   Owner:", yourSupplier.user.name);
-    console.log("   Email:", yourSupplier.user.email);
+    console.log("   Owner:", yourSupplier.User.name);
+    console.log("   Email:", yourSupplier.User.email);
     console.log("   ID:", yourSupplier.id);
     console.log("\n");
 

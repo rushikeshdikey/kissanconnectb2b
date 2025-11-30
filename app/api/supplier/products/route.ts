@@ -24,7 +24,7 @@ export async function GET(req: NextRequest) {
     const products = await prisma.product.findMany({
       where: { supplierId: supplier.id },
       include: {
-        category: true,
+        Category: true,
       },
       orderBy: { createdAt: "desc" },
     });
@@ -107,7 +107,7 @@ export async function POST(req: NextRequest) {
         isActive: true,
       },
       include: {
-        category: true,
+        Category: true,
       },
     });
 
