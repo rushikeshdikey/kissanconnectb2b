@@ -114,7 +114,7 @@ export async function POST(req: NextRequest) {
           deliveryNotes: deliveryNotes || null,
           paymentMethod: paymentMethod || "COD",
           paymentStatus: "PENDING",
-          items: {
+          OrderItem: {
             create: orderItems.map((item: any) => ({
               productId: item.productId,
               quantity: item.quantity,
@@ -126,17 +126,17 @@ export async function POST(req: NextRequest) {
           },
         },
         include: {
-          items: {
+          OrderItem: {
             include: {
               product: {
                 include: {
                   category: true,
-                  supplier: true,
+                  Supplier: true,
                 },
               },
             },
           },
-          vendor: {
+          Vendor: {
             include: {
               user: {
                 select: {
@@ -146,7 +146,7 @@ export async function POST(req: NextRequest) {
               },
             },
           },
-          supplier: {
+          Supplier: {
             include: {
               user: {
                 select: {
@@ -214,12 +214,12 @@ export async function GET(req: NextRequest) {
     const orders = await prisma.order.findMany({
       where: { vendorId: vendor.id },
       include: {
-        items: {
+        OrderItem: {
           include: {
             product: {
               include: {
                 category: true,
-                supplier: true,
+                Supplier: true,
               },
             },
           },

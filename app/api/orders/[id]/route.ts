@@ -30,7 +30,7 @@ export async function GET(
         vendorId: vendor.id,
       },
       include: {
-        items: {
+        OrderItem: {
           include: {
             product: {
               select: {
@@ -44,7 +44,7 @@ export async function GET(
             },
           },
         },
-        vendor: {
+        Vendor: {
           include: {
             user: {
               select: {

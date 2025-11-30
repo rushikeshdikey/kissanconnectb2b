@@ -39,7 +39,7 @@ export async function GET(req: NextRequest) {
     const orders = await prisma.order.findMany({
       where,
       include: {
-        items: {
+        OrderItem: {
           include: {
             product: {
               select: {
@@ -53,7 +53,7 @@ export async function GET(req: NextRequest) {
             },
           },
         },
-        vendor: {
+        Vendor: {
           include: {
             user: {
               select: {
@@ -72,7 +72,7 @@ export async function GET(req: NextRequest) {
     // Format orders with calculated totalAmount and proper address/phone
     const formattedOrders = orders.map((order) => {
       // Calculate total amount from items
-      const totalAmount = order.items.reduce(
+      const totalAmount = order.OrderItem.reduce(
         (sum, item) => sum + item.total,
         0
       );
@@ -84,14 +84,14 @@ export async function GET(req: NextRequest) {
           : JSON.stringify(order.deliveryAddress);
 
       // Get contact phone from vendor user
-      const contactPhone = order.vendor.user.phone || "";
+      const contactPhone = order.Vendor.user.phone || "";
 
       return {
         ...order,
         totalAmount,
         deliveryAddress,
         contactPhone,
-        items: order.items.map((item) => ({
+        items: order.OrderItem.map((item) => ({
           ...item,
           totalPrice: item.total, // Map 'total' to 'totalPrice' for frontend
         })),

@@ -31,7 +31,7 @@ export async function GET(
         supplierId: supplier.id, // Verify order belongs to this supplier
       },
       include: {
-        vendor: {
+        Vendor: {
           include: {
             user: {
               select: {
@@ -42,7 +42,7 @@ export async function GET(
             },
           },
         },
-        items: {
+        OrderItem: {
           include: {
             product: {
               select: {
@@ -66,19 +66,19 @@ export async function GET(
     }
 
     // Format order with calculated totalAmount and proper data
-    const totalAmount = order.items.reduce((sum, item) => sum + item.total, 0);
+    const totalAmount = order.OrderItem.reduce((sum, item) => sum + item.total, 0);
     const deliveryAddress =
       typeof order.deliveryAddress === "string"
         ? order.deliveryAddress
         : JSON.stringify(order.deliveryAddress);
-    const contactPhone = order.vendor.user.phone || "";
+    const contactPhone = order.Vendor.user.phone || "";
 
     const formattedOrder = {
       ...order,
       totalAmount,
       deliveryAddress,
       contactPhone,
-      items: order.items.map((item) => ({
+      items: order.OrderItem.map((item) => ({
         ...item,
         totalPrice: item.total,
       })),
@@ -171,7 +171,7 @@ export async function PATCH(
       where: { id: params.id },
       data: { status },
       include: {
-        vendor: {
+        Vendor: {
           include: {
             user: {
               select: {
@@ -182,7 +182,7 @@ export async function PATCH(
             },
           },
         },
-        items: {
+        OrderItem: {
           include: {
             product: {
               select: {
@@ -199,7 +199,7 @@ export async function PATCH(
     });
 
     // Format order with calculated totalAmount and proper data
-    const totalAmount = updatedOrder.items.reduce(
+    const totalAmount = updatedOrder.OrderItem.reduce(
       (sum, item) => sum + item.total,
       0
     );
@@ -207,14 +207,14 @@ export async function PATCH(
       typeof updatedOrder.deliveryAddress === "string"
         ? updatedOrder.deliveryAddress
         : JSON.stringify(updatedOrder.deliveryAddress);
-    const contactPhone = updatedOrder.vendor.user.phone || "";
+    const contactPhone = updatedOrder.Vendor.user.phone || "";
 
     const formattedOrder = {
       ...updatedOrder,
       totalAmount,
       deliveryAddress,
       contactPhone,
-      items: updatedOrder.items.map((item) => ({
+      items: updatedOrder.OrderItem.map((item) => ({
         ...item,
         totalPrice: item.total,
       })),

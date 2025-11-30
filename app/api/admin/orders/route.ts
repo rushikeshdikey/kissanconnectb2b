@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
       where,
       include: {
         OrderItem: true,
-        vendor: {
+        Vendor: {
           include: {
             user: {
               select: {
@@ -37,7 +37,7 @@ export async function GET(req: NextRequest) {
             },
           },
         },
-        supplier: {
+        Supplier: {
           include: {
             user: {
               select: {
@@ -53,8 +53,8 @@ export async function GET(req: NextRequest) {
 
     // Format orders with calculated totalAmount
     const formattedOrders = orders.map((order) => {
-      const totalAmount = order.items.reduce((sum, item) => sum + item.total, 0);
-      const itemsCount = order.items.length;
+      const totalAmount = order.OrderItem.reduce((sum, item) => sum + item.total, 0);
+      const itemsCount = order.OrderItem.length;
 
       return {
         id: order.id,
@@ -63,16 +63,16 @@ export async function GET(req: NextRequest) {
         totalAmount,
         createdAt: order.createdAt,
         vendor: {
-          businessName: order.vendor.businessName,
+          businessName: order.Vendor.businessName,
           user: {
-            email: order.vendor.user.email,
-            phone: order.vendor.user.phone,
+            email: order.Vendor.user.email,
+            phone: order.Vendor.user.phone,
           },
         },
         supplier: {
-          businessName: order.supplier.businessName,
+          businessName: order.Supplier.businessName,
           user: {
-            email: order.supplier.user.email,
+            email: order.Supplier.user.email,
           },
         },
         itemsCount,
