@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { LogOut, ShoppingCart } from "lucide-react";
 import { signOut } from "next-auth/react";
 import { CartProvider, useCart } from "@/lib/cart-context";
+import { FavoriteProvider } from "@/lib/favorites-context";
 import { VendorBottomNav } from "@/components/layout/vendor-nav";
 import { Badge } from "@/components/ui/badge";
 
@@ -76,19 +77,21 @@ export default function VendorLayout({ children }: { children: React.ReactNode }
 
   return (
     <CartProvider>
-      <div className="min-h-screen bg-gray-50">
-        {/* Top Navigation */}
-        <TopNavigation userName={session.user.name || "User"} />
+      <FavoriteProvider>
+        <div className="min-h-screen bg-gray-50">
+          {/* Top Navigation */}
+          <TopNavigation userName={session.user.name || "User"} />
 
-        {/* Main Content */}
-        <main>{children}</main>
+          {/* Main Content */}
+          <main>{children}</main>
 
-      {/* Bottom Navigation (Mobile) */}
-      <VendorBottomNav />
+          {/* Bottom Navigation (Mobile) */}
+          <VendorBottomNav />
 
-        {/* Add padding at bottom for mobile nav */}
-        <div className="h-20 md:hidden" />
-      </div>
+          {/* Add padding at bottom for mobile nav */}
+          <div className="h-20 md:hidden" />
+        </div>
+      </FavoriteProvider>
     </CartProvider>
   );
 }

@@ -5,10 +5,11 @@ import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ShoppingCart, MapPin } from "lucide-react";
+import { ShoppingCart, MapPin, Heart } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 import { ProductWithRelations } from "@/lib/types";
 import { useCart } from "@/lib/cart-context";
+import { useFavorites } from "@/lib/favorites-context";
 
 interface ProductCardProps {
   product: ProductWithRelations;
@@ -16,9 +17,16 @@ interface ProductCardProps {
 
 export function ProductCard({ product }: ProductCardProps) {
   const { addToCart } = useCart();
+  const { isFavorite, toggleFavorite } = useFavorites();
 
   const handleAddToCart = () => {
     addToCart(product, product.minimumOrder);
+  };
+
+  const handleToggleFavorite = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    toggleFavorite(product.id);
   };
 
   return (
@@ -35,6 +43,19 @@ export function ProductCard({ product }: ProductCardProps) {
           {product.grade && (
             <Badge className="absolute top-2 right-2 bg-green-600">Grade {product.grade}</Badge>
           )}
+          {/* Favorite Button */}
+          <button
+            onClick={handleToggleFavorite}
+            className="absolute top-2 left-2 p-2 bg-white/90 backdrop-blur-sm rounded-full hover:bg-white transition-colors shadow-sm"
+          >
+            <Heart
+              className={`h-5 w-5 transition-colors ${
+                isFavorite(product.id)
+                  ? "fill-red-500 text-red-500"
+                  : "text-gray-600 hover:text-red-500"
+              }`}
+            />
+          </button>
         </div>
       </Link>
 
