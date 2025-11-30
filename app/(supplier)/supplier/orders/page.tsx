@@ -79,6 +79,24 @@ const statusIcons = {
   CANCELLED: XCircle,
 };
 
+// Format delivery address helper
+const formatDeliveryAddress = (address: string | any): string => {
+  try {
+    const addr = typeof address === 'string' ? JSON.parse(address) : address;
+    if (addr.full) return addr.full;
+    const parts = [
+      addr.street || addr.line1,
+      addr.area || addr.line2,
+      addr.city,
+      addr.state,
+      addr.pincode || addr.zip
+    ].filter(Boolean);
+    return parts.length > 0 ? parts.join(', ') : 'N/A';
+  } catch {
+    return typeof address === 'string' ? address : 'N/A';
+  }
+};
+
 export default function SupplierOrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
@@ -332,7 +350,7 @@ export default function SupplierOrdersPage() {
                     <div>
                       <div className="text-sm text-gray-600">Delivery Address</div>
                       <div className="text-sm font-medium text-gray-900">
-                        {order.deliveryAddress}
+                        {formatDeliveryAddress(order.deliveryAddress)}
                       </div>
                     </div>
                     <div>

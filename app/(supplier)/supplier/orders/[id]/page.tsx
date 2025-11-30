@@ -165,6 +165,31 @@ export default function SupplierOrderDetailPage() {
     (s) => s.key === order.status
   );
 
+  // Format delivery address
+  const formatDeliveryAddress = (address: string | any): string => {
+    try {
+      // If it's already a string, try to parse it
+      const addr = typeof address === 'string' ? JSON.parse(address) : address;
+
+      // If it has a 'full' property, use that
+      if (addr.full) return addr.full;
+
+      // Otherwise construct from parts
+      const parts = [
+        addr.street || addr.line1,
+        addr.area || addr.line2,
+        addr.city,
+        addr.state,
+        addr.pincode || addr.zip
+      ].filter(Boolean);
+
+      return parts.length > 0 ? parts.join(', ') : 'N/A';
+    } catch {
+      // If parsing fails, return as is
+      return typeof address === 'string' ? address : 'N/A';
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div>
@@ -417,7 +442,7 @@ export default function SupplierOrderDetailPage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-gray-900">{order.deliveryAddress}</p>
+              <p className="text-gray-900">{formatDeliveryAddress(order.deliveryAddress)}</p>
               <div className="mt-3 flex items-center gap-2 text-sm text-gray-600">
                 <Phone className="h-4 w-4" />
                 {order.contactPhone}
