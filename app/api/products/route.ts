@@ -31,7 +31,7 @@ export async function GET(req: NextRequest) {
       prisma.product.findMany({
         where,
         include: {
-          category: true,
+          Category: true,
           Supplier: {
             select: {
               businessName: true,

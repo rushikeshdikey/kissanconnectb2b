@@ -37,14 +37,14 @@ export const authOptions: NextAuthOptions = {
       if (user) {
         const dbUser = await prisma.user.findUnique({
           where: { id: user.id },
-          include: { Vendor: true, Supplier: true },
+          include: { vendor: true, supplier: true },
         });
 
         if (dbUser) {
           token.id = dbUser.id;
           token.role = dbUser.role;
-          token.hasVendorProfile = !!dbUser.Vendor;
-          token.hasSupplierProfile = !!dbUser.Supplier;
+          token.hasVendorProfile = !!dbUser.vendor;
+          token.hasSupplierProfile = !!dbUser.supplier;
         } else {
           token.id = user.id;
           token.role = user.role || UserRole.VENDOR;

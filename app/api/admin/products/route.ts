@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
       include: {
         Supplier: {
           include: {
-            user: {
+            User: {
               select: {
                 email: true,
               },

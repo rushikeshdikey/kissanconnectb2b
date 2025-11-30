@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
 
     const suppliers = await prisma.supplier.findMany({
       include: {
-        user: {
+        User: {
           select: {
             id: true,
             name: true,
@@ -29,8 +29,8 @@ export async function GET(req: NextRequest) {
         },
         _count: {
           select: {
-            products: true,
-            orders: true,
+            Product: true,
+            Order: true,
           },
         },
       },

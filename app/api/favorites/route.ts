@@ -25,7 +25,7 @@ export async function GET(req: NextRequest) {
     const favorites = await prisma.favorite.findMany({
       where: { vendorId: vendor.id },
       include: {
-        product: {
+        Product: {
           include: {
             category: true,
             supplier: true,
@@ -92,7 +92,7 @@ export async function POST(req: NextRequest) {
       },
       update: {},
       include: {
-        product: {
+        Product: {
           include: {
             category: true,
             supplier: true,
