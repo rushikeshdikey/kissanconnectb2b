@@ -39,13 +39,13 @@ export async function GET(req: NextRequest) {
         supplierId: supplier.id,
       },
       include: {
-        items: true,
+        OrderItem: true,
       },
     });
 
     // Calculate total revenue (sum of all order items)
     const totalRevenue = allOrders.reduce((sum, order) => {
-      const orderTotal = order.items.reduce((itemSum, item) => itemSum + item.total, 0);
+      const orderTotal = order.OrderItem.reduce((itemSum, item) => itemSum + item.total, 0);
       return sum + orderTotal;
     }, 0);
 
@@ -63,13 +63,13 @@ export async function GET(req: NextRequest) {
 
     // Calculate last month revenue
     const lastMonthRevenue = lastMonthOrders.reduce((sum, order) => {
-      const orderTotal = order.items.reduce((itemSum, item) => itemSum + item.total, 0);
+      const orderTotal = order.OrderItem.reduce((itemSum, item) => itemSum + item.total, 0);
       return sum + orderTotal;
     }, 0);
 
     // Calculate current month revenue
     const currentMonthRevenue = currentMonthOrders.reduce((sum, order) => {
-      const orderTotal = order.items.reduce((itemSum, item) => itemSum + item.total, 0);
+      const orderTotal = order.OrderItem.reduce((itemSum, item) => itemSum + item.total, 0);
       return sum + orderTotal;
     }, 0);
 

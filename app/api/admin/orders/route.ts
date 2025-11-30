@@ -26,7 +26,7 @@ export async function GET(req: NextRequest) {
     const orders = await prisma.order.findMany({
       where,
       include: {
-        items: true,
+        OrderItem: true,
         vendor: {
           include: {
             user: {
