@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { sendNotification, NotificationTemplates } from "@/lib/notification-service";
 
 export async function POST(req: NextRequest) {
   try {
@@ -171,6 +172,15 @@ export async function POST(req: NextRequest) {
       }
 
       return newOrder;
+    });
+
+    // Send notifications to vendor
+    const notification = NotificationTemplates.ORDER_PLACED(order.orderNumber, order.total);
+    await sendNotification({
+      userId: session.user.id,
+      ...notification,
+      data: { orderId: order.id, orderNumber: order.orderNumber },
+      channels: ["database", "whatsapp"], // Send via database and WhatsApp
     });
 
     return NextResponse.json({ order }, { status: 201 });
