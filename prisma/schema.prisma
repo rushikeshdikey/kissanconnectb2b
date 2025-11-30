@@ -1,5 +1,3 @@
-// prisma/schema.prisma
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -9,37 +7,275 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// ==================== USERS & AUTH ====================
-
 model Account {
-  id                String  @id @default(cuid())
+  id                String  @id
   userId            String
   type              String
   provider          String
   providerAccountId String
-  refresh_token     String? @db.Text
-  access_token      String? @db.Text
+  refresh_token     String?
+  access_token      String?
   expires_at        Int?
   token_type        String?
   scope             String?
-  id_token          String? @db.Text
+  id_token          String?
   session_state     String?
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  User              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([provider, providerAccountId])
 }
 
+model ActivityLog {
+  id        String       @id
+  userId    String
+  action    ActivityType
+  entity    String
+  entityId  String
+  metadata  Json?
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime     @default(now())
+
+  @@index([entity, entityId])
+  @@index([userId, createdAt])
+}
+
+model Category {
+  id          String    @id
+  name        String
+  nameHindi   String
+  slug        String    @unique
+  description String?
+  image       String?
+  sortOrder   Int       @default(0)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime
+  Product     Product[]
+
+  @@index([isActive])
+  @@index([sortOrder])
+}
+
+model DailyMetrics {
+  id                String   @id
+  date              DateTime @unique
+  totalOrders       Int      @default(0)
+  totalRevenue      Int      @default(0)
+  newVendors        Int      @default(0)
+  newSuppliers      Int      @default(0)
+  activeUsers       Int      @default(0)
+  categoryBreakdown Json?
+  createdAt         DateTime @default(now())
+
+  @@index([date])
+}
+
+model Favorite {
+  id        String   @id
+  vendorId  String
+  productId String
+  createdAt DateTime @default(now())
+  Product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  Vendor    Vendor   @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+
+  @@unique([vendorId, productId])
+  @@index([productId])
+  @@index([vendorId])
+}
+
+model Mandi {
+  id        String     @id
+  name      String
+  city      String
+  state     String
+  location  Json
+  createdAt DateTime   @default(now())
+  Supplier  Supplier[]
+
+  @@index([city])
+}
+
+model Notification {
+  id        String           @id
+  userId    String
+  title     String
+  message   String
+  type      NotificationType
+  data      Json?
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  @@index([createdAt])
+  @@index([userId, isRead])
+}
+
+model Order {
+  id                String        @id
+  orderNumber       String        @unique
+  vendorId          String
+  supplierId        String
+  subtotal          Int
+  deliveryFee       Int           @default(0)
+  discount          Int           @default(0)
+  tax               Int           @default(0)
+  total             Int
+  deliveryAddress   Json
+  deliverySlot      DateTime
+  deliveryNotes     String?
+  status            OrderStatus   @default(PENDING)
+  paymentMethod     PaymentMethod
+  paymentStatus     PaymentStatus @default(PENDING)
+  paidAt            DateTime?
+  dueDate           DateTime?
+  razorpayOrderId   String?
+  razorpayPaymentId String?
+  confirmedAt       DateTime?
+  packedAt          DateTime?
+  dispatchedAt      DateTime?
+  deliveredAt       DateTime?
+  deliveryProof     String?
+  rating            Int?
+  feedback          String?
+  hasIssue          Boolean       @default(false)
+  issueDetails      String?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime
+  Supplier          Supplier      @relation(fields: [supplierId], references: [id])
+  Vendor            Vendor        @relation(fields: [vendorId], references: [id])
+  OrderItem         OrderItem[]
+
+  @@index([createdAt])
+  @@index([deliverySlot])
+  @@index([paymentStatus])
+  @@index([status])
+  @@index([supplierId])
+  @@index([vendorId])
+}
+
+model OrderItem {
+  id           String  @id
+  orderId      String
+  productId    String
+  quantity     Int
+  unit         Unit
+  pricePerUnit Int
+  discount     Int     @default(0)
+  total        Int
+  hasIssue     Boolean @default(false)
+  issueType    String?
+  Order        Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  Product      Product @relation(fields: [productId], references: [id])
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model Product {
+  id               String            @id
+  name             String
+  nameHindi        String
+  nameLocal        String?
+  slug             String
+  description      String?
+  categoryId       String
+  image            String
+  images           String[]
+  basePrice        Int
+  unit             Unit              @default(KG)
+  minimumOrder     Int               @default(1)
+  stockQuantity    Int               @default(0)
+  isInStock        Boolean           @default(true)
+  grade            Grade?
+  origin           String?
+  supplierId       String
+  searchTerms      String[]
+  isActive         Boolean           @default(true)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime
+  Favorite         Favorite[]
+  OrderItem        OrderItem[]
+  Category         Category          @relation(fields: [categoryId], references: [id])
+  Supplier         Supplier          @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  ProductAnalytics ProductAnalytics?
+
+  @@index([categoryId])
+  @@index([isActive])
+  @@index([isInStock])
+  @@index([slug])
+  @@index([supplierId])
+}
+
+model ProductAnalytics {
+  id                String    @id
+  productId         String    @unique
+  totalOrders       Int       @default(0)
+  totalQuantitySold Int       @default(0)
+  totalRevenue      Int       @default(0)
+  averageRating     Float     @default(0)
+  ratingCount       Int       @default(0)
+  viewCount         Int       @default(0)
+  addToCartCount    Int       @default(0)
+  conversionRate    Float     @default(0)
+  lastOrderedAt     DateTime?
+  trendingScore     Float     @default(0)
+  updatedAt         DateTime
+  Product           Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([totalRevenue])
+  @@index([trendingScore])
+}
+
 model Session {
-  id           String   @id @default(cuid())
+  id           String   @id
   sessionToken String   @unique
   userId       String
   expires      DateTime
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  User         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Supplier {
+  id                String             @id
+  userId            String             @unique
+  businessName      String
+  type              SupplierType
+  gstNumber         String?
+  fssaiNumber       String?
+  mandiId           String?
+  address           Json
+  deliveryRadius    Int                @default(10)
+  minOrderValue     Int                @default(500)
+  isVerified        Boolean            @default(false)
+  isActive          Boolean            @default(true)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime
+  Order             Order[]
+  Product           Product[]
+  Mandi             Mandi?             @relation(fields: [mandiId], references: [id])
+  User              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  SupplierAnalytics SupplierAnalytics?
+
+  @@index([isActive])
+  @@index([mandiId])
+  @@index([type])
+}
+
+model SupplierAnalytics {
+  id                 String   @id
+  supplierId         String   @unique
+  totalRevenue       Int      @default(0)
+  monthlyRevenue     Int      @default(0)
+  totalCustomers     Int      @default(0)
+  repeatCustomerRate Float    @default(0)
+  averageOrderValue  Int      @default(0)
+  onTimeDeliveryRate Float    @default(100)
+  topSellingProducts String[]
+  updatedAt          DateTime
+  Supplier           Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
 }
 
 model User {
-  id            String    @id @default(cuid())
+  id            String    @id
   name          String?
   email         String?   @unique
   emailVerified DateTime?
@@ -48,17 +284,59 @@ model User {
   phoneVerified DateTime?
   password      String?
   role          UserRole  @default(VENDOR)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime
+  Account       Account[]
+  Session       Session[]
+  Supplier      Supplier?
+  Vendor        Vendor?
 
-  accounts Account[]
-  sessions Session[]
-  vendor   Vendor?
-  supplier Supplier?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([phone])
   @@index([email])
+  @@index([phone])
+}
+
+model Vendor {
+  id              String           @id
+  userId          String           @unique
+  businessName    String
+  businessType    BusinessType
+  gstNumber       String?
+  address         Json
+  creditLimit     Int              @default(0)
+  creditUsed      Int              @default(0)
+  creditDays      Int              @default(7)
+  creditScore     Int              @default(50)
+  isVerified      Boolean          @default(false)
+  isActive        Boolean          @default(true)
+  language        String           @default("hi")
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime
+  Favorite        Favorite[]
+  Order           Order[]
+  User            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  VendorAnalytics VendorAnalytics?
+
+  @@index([businessType])
+  @@index([isActive])
+}
+
+model VendorAnalytics {
+  id                String    @id
+  vendorId          String    @unique
+  totalOrders       Int       @default(0)
+  completedOrders   Int       @default(0)
+  cancelledOrders   Int       @default(0)
+  totalSpent        Int       @default(0)
+  averageOrderValue Int       @default(0)
+  orderFrequency    Float     @default(0)
+  lastOrderDate     DateTime?
+  creditUtilization Float     @default(0)
+  paymentScore      Int       @default(100)
+  updatedAt         DateTime
+  Vendor            Vendor    @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+
+  @@index([orderFrequency])
+  @@index([totalSpent])
 }
 
 model VerificationToken {
@@ -69,49 +347,16 @@ model VerificationToken {
   @@unique([identifier, token])
 }
 
-enum UserRole {
-  VENDOR
-  SUPPLIER
-  ADMIN
-}
-
-// ==================== VENDORS ====================
-
-model Vendor {
-  id     String @id @default(cuid())
-  userId String @unique
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  businessName String
-  businessType BusinessType
-  gstNumber    String?
-
-  // Address (JSON for flexibility)
-  address Json // {street, area, city, state, pincode, lat, lng}
-
-  // Credit Profile
-  creditLimit Int @default(0)
-  creditUsed  Int @default(0)
-  creditDays  Int @default(7)
-  creditScore Int @default(50)
-
-  // Status
-  isVerified Boolean @default(false)
-  isActive   Boolean @default(true)
-
-  // Preferences
-  language String @default("hi")
-
-  // Relations
-  orders    Order[]
-  favorites Favorite[]
-  analytics VendorAnalytics?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([businessType])
-  @@index([isActive])
+enum ActivityType {
+  VIEW_PRODUCT
+  ADD_TO_CART
+  REMOVE_FROM_CART
+  PLACE_ORDER
+  CANCEL_ORDER
+  ADD_FAVORITE
+  REMOVE_FAVORITE
+  UPDATE_PROFILE
+  LOGIN
 }
 
 enum BusinessType {
@@ -123,239 +368,21 @@ enum BusinessType {
   OTHER
 }
 
-// ==================== SUPPLIERS ====================
-
-model Supplier {
-  id     String @id @default(cuid())
-  userId String @unique
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  businessName String
-  type         SupplierType
-  gstNumber    String?
-  fssaiNumber  String?
-
-  // Location
-  mandiId String?
-  mandi   Mandi?  @relation(fields: [mandiId], references: [id])
-  address Json
-
-  // Service Terms
-  deliveryRadius Int @default(10) // km
-  minOrderValue  Int @default(500) // ₹
-
-  // Status
-  isVerified Boolean @default(false)
-  isActive   Boolean @default(true)
-
-  // Relations
-  products  Product[]
-  orders    Order[]
-  analytics SupplierAnalytics?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([type])
-  @@index([mandiId])
-  @@index([isActive])
-}
-
-enum SupplierType {
-  FARMER
-  MANDI_TRADER
-  WHOLESALER
-}
-
-model Mandi {
-  id       String @id @default(cuid())
-  name     String
-  city     String
-  state    String
-  location Json // {lat, lng, address}
-
-  suppliers Supplier[]
-
-  createdAt DateTime @default(now())
-
-  @@index([city])
-}
-
-// ==================== PRODUCTS ====================
-
-model Category {
-  id          String  @id @default(cuid())
-  name        String
-  nameHindi   String
-  slug        String  @unique
-  description String?
-  image       String?
-  sortOrder   Int     @default(0)
-  isActive    Boolean @default(true)
-
-  products Product[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([sortOrder])
-  @@index([isActive])
-}
-
-model Product {
-  id String @id @default(cuid())
-
-  // Basic Info
-  name        String
-  nameHindi   String
-  nameLocal   String?
-  slug        String
-  description String? @db.Text
-
-  // Category
-  categoryId String
-  category   Category @relation(fields: [categoryId], references: [id])
-
-  // Images
-  image  String // Primary image
-  images String[] // Additional images
-
-  // Pricing
-  basePrice    Int // Price in paise (₹40.00 = 4000)
-  unit         Unit @default(KG)
-  minimumOrder Int  @default(1)
-
-  // Inventory
-  stockQuantity Int     @default(0)
-  isInStock     Boolean @default(true)
-
-  // Quality
-  grade  Grade?
-  origin String? // "Nashik", "Bangalore"
-
-  // Supplier
-  supplierId String
-  supplier   Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
-
-  // SEO & Search
-  searchTerms String[] // ["tomato", "tamatar", "टमाटर"]
-
-  // Relations
-  orderItems OrderItem[]
-  favorites  Favorite[]
-  analytics  ProductAnalytics?
-
-  // Status
-  isActive Boolean @default(true)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([categoryId])
-  @@index([supplierId])
-  @@index([slug])
-  @@index([isInStock])
-  @@index([isActive])
-}
-
-enum Unit {
-  KG
-  GRAM
-  DOZEN
-  PIECE
-  BOX
-  BUNDLE
-}
-
 enum Grade {
-  A // Premium
-  B // Standard
-  C // Economy
+  A
+  B
+  C
 }
 
-// ==================== ORDERS ====================
-
-model Order {
-  id          String @id @default(cuid())
-  orderNumber String @unique // "KBC240001"
-
-  // Parties
-  vendorId   String
-  vendor     Vendor   @relation(fields: [vendorId], references: [id])
-  supplierId String
-  supplier   Supplier @relation(fields: [supplierId], references: [id])
-
-  // Items
-  items OrderItem[]
-
-  // Pricing (in paise)
-  subtotal    Int
-  deliveryFee Int @default(0)
-  discount    Int @default(0)
-  tax         Int @default(0)
-  total       Int
-
-  // Delivery
-  deliveryAddress Json
-  deliverySlot    DateTime // Scheduled delivery time
-  deliveryNotes   String?
-
-  // Status
-  status OrderStatus @default(PENDING)
-
-  // Payment
-  paymentMethod     PaymentMethod
-  paymentStatus     PaymentStatus @default(PENDING)
-  paidAt            DateTime?
-  dueDate           DateTime? // For credit orders
-  razorpayOrderId   String?
-  razorpayPaymentId String?
-
-  // Fulfillment
-  confirmedAt   DateTime?
-  packedAt      DateTime?
-  dispatchedAt  DateTime?
-  deliveredAt   DateTime?
-  deliveryProof String? // Photo URL
-
-  // Feedback
-  rating       Int? // 1-5
-  feedback     String? @db.Text
-  hasIssue     Boolean @default(false)
-  issueDetails String? @db.Text
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([vendorId])
-  @@index([supplierId])
-  @@index([status])
-  @@index([paymentStatus])
-  @@index([deliverySlot])
-  @@index([createdAt])
-}
-
-model OrderItem {
-  id String @id @default(cuid())
-
-  orderId String
-  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
-
-  productId String
-  product   Product @relation(fields: [productId], references: [id])
-
-  quantity     Int
-  unit         Unit
-  pricePerUnit Int // Locked at order time (in paise)
-  discount     Int  @default(0)
-  total        Int // quantity * pricePerUnit - discount
-
-  // Quality Issues
-  hasIssue  Boolean @default(false)
-  issueType String?
-
-  @@index([orderId])
-  @@index([productId])
+enum NotificationType {
+  ORDER_PLACED
+  ORDER_CONFIRMED
+  ORDER_DELIVERED
+  PAYMENT_REMINDER
+  PAYMENT_RECEIVED
+  CREDIT_APPROVED
+  LOW_STOCK
+  PRICE_CHANGE
 }
 
 enum OrderStatus {
@@ -371,7 +398,7 @@ enum PaymentMethod {
   COD
   UPI
   CARD
-  CREDIT // Net-7/15/30
+  CREDIT
 }
 
 enum PaymentStatus {
@@ -381,184 +408,23 @@ enum PaymentStatus {
   OVERDUE
 }
 
-// ==================== FAVORITES/WISHLIST ====================
-
-model Favorite {
-  id        String  @id @default(cuid())
-  vendorId  String
-  vendor    Vendor  @relation(fields: [vendorId], references: [id], onDelete: Cascade)
-  productId String
-  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
-
-  createdAt DateTime @default(now())
-
-  @@unique([vendorId, productId])
-  @@index([vendorId])
-  @@index([productId])
+enum SupplierType {
+  FARMER
+  MANDI_TRADER
+  WHOLESALER
 }
 
-// ==================== ANALYTICS & METRICS ====================
-
-model ProductAnalytics {
-  id        String  @id @default(cuid())
-  productId String  @unique
-  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
-
-  // Performance Metrics
-  totalOrders       Int   @default(0)
-  totalQuantitySold Int   @default(0)
-  totalRevenue      Int   @default(0)
-  averageRating     Float @default(0)
-  ratingCount       Int   @default(0)
-
-  // Trends
-  viewCount      Int   @default(0)
-  addToCartCount Int   @default(0)
-  conversionRate Float @default(0) // (orders / views) * 100
-
-  // Time-based
-  lastOrderedAt DateTime?
-  trendingScore Float     @default(0)
-
-  updatedAt DateTime @updatedAt
-
-  @@index([trendingScore])
-  @@index([totalRevenue])
+enum Unit {
+  KG
+  GRAM
+  DOZEN
+  PIECE
+  BOX
+  BUNDLE
 }
 
-model VendorAnalytics {
-  id       String @id @default(cuid())
-  vendorId String @unique
-  vendor   Vendor @relation(fields: [vendorId], references: [id], onDelete: Cascade)
-
-  // Order Metrics
-  totalOrders     Int @default(0)
-  completedOrders Int @default(0)
-  cancelledOrders Int @default(0)
-  totalSpent      Int @default(0)
-
-  // Behavior
-  averageOrderValue Int       @default(0)
-  orderFrequency    Float     @default(0) // orders per month
-  lastOrderDate     DateTime?
-
-  // Credit
-  creditUtilization Float @default(0) // (creditUsed / creditLimit) * 100
-  paymentScore      Int   @default(100) // 0-100
-
-  updatedAt DateTime @updatedAt
-
-  @@index([totalSpent])
-  @@index([orderFrequency])
-}
-
-model SupplierAnalytics {
-  id         String   @id @default(cuid())
-  supplierId String   @unique
-  supplier   Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
-
-  // Revenue
-  totalRevenue   Int @default(0)
-  monthlyRevenue Int @default(0)
-
-  // Order Metrics
-  totalOrders       Int @default(0)
-  completedOrders   Int @default(0)
-  averageOrderValue Int @default(0)
-
-  // Customer Metrics
-  totalCustomers     Int   @default(0)
-  repeatCustomerRate Float @default(0)
-
-  // Performance
-  averageRating      Float @default(0)
-  onTimeDeliveryRate Float @default(100)
-
-  // Product Metrics
-  topSellingProducts String[] // Product IDs
-
-  updatedAt DateTime @updatedAt
-
-  @@index([totalRevenue])
-  @@index([monthlyRevenue])
-}
-
-// Daily aggregated metrics for time-series analysis
-model DailyMetrics {
-  id   String   @id @default(cuid())
-  date DateTime @unique
-
-  // Overall Platform Metrics
-  totalOrders     Int @default(0)
-  totalRevenue    Int @default(0)
-  newVendors      Int @default(0)
-  newSuppliers    Int @default(0)
-  activeVendors   Int @default(0)
-  activeSuppliers Int @default(0)
-
-  // Product Metrics (JSON for flexibility)
-  topProducts       Json? // [{productId, orders, revenue}]
-  categoryBreakdown Json? // [{categoryId, orders, revenue}]
-
-  createdAt DateTime @default(now())
-
-  @@index([date])
-}
-
-// ==================== NOTIFICATIONS ====================
-
-model Notification {
-  id      String           @id @default(cuid())
-  userId  String
-  title   String
-  message String           @db.Text
-  type    NotificationType
-  data    Json? // Additional data
-  isRead  Boolean          @default(false)
-
-  createdAt DateTime @default(now())
-
-  @@index([userId, isRead])
-  @@index([createdAt])
-}
-
-enum NotificationType {
-  ORDER_PLACED
-  ORDER_CONFIRMED
-  ORDER_DELIVERED
-  PAYMENT_REMINDER
-  PAYMENT_RECEIVED
-  CREDIT_APPROVED
-  LOW_STOCK
-  PRICE_CHANGE
-}
-
-// ==================== ACTIVITY LOGS ====================
-
-model ActivityLog {
-  id        String       @id @default(cuid())
-  userId    String
-  action    ActivityType
-  entity    String // "order", "product", "vendor"
-  entityId  String
-  metadata  Json? // Additional context
-  ipAddress String?
-  userAgent String?
-
-  createdAt DateTime @default(now())
-
-  @@index([userId, createdAt])
-  @@index([entity, entityId])
-}
-
-enum ActivityType {
-  VIEW_PRODUCT
-  ADD_TO_CART
-  REMOVE_FROM_CART
-  PLACE_ORDER
-  CANCEL_ORDER
-  ADD_FAVORITE
-  REMOVE_FAVORITE
-  UPDATE_PROFILE
-  LOGIN
+enum UserRole {
+  VENDOR
+  SUPPLIER
+  ADMIN
 }
