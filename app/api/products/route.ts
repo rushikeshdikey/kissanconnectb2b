@@ -13,7 +13,6 @@ export async function GET(req: NextRequest) {
   try {
     const where: any = {
       isActive: true,
-      isInStock: true,
     };
 
     if (category && category !== "all") {
