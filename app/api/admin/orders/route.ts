@@ -29,7 +29,7 @@ export async function GET(req: NextRequest) {
         OrderItem: true,
         Vendor: {
           include: {
-            user: {
+            User: {
               select: {
                 email: true,
                 phone: true,
@@ -39,7 +39,7 @@ export async function GET(req: NextRequest) {
         },
         Supplier: {
           include: {
-            user: {
+            User: {
               select: {
                 email: true,
               },
@@ -65,14 +65,14 @@ export async function GET(req: NextRequest) {
         vendor: {
           businessName: order.Vendor.businessName,
           user: {
-            email: order.Vendor.user.email,
-            phone: order.Vendor.user.phone,
+            email: order.Vendor.User.email,
+            phone: order.Vendor.User.phone,
           },
         },
         supplier: {
           businessName: order.Supplier.businessName,
           user: {
-            email: order.Supplier.user.email,
+            email: order.Supplier.User.email,
           },
         },
         itemsCount,

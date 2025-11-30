@@ -138,7 +138,7 @@ export async function POST(req: NextRequest) {
           },
           Vendor: {
             include: {
-              user: {
+              User: {
                 select: {
                   name: true,
                   email: true,
@@ -148,7 +148,7 @@ export async function POST(req: NextRequest) {
           },
           Supplier: {
             include: {
-              user: {
+              User: {
                 select: {
                   name: true,
                   email: true,

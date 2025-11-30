@@ -46,7 +46,7 @@ export async function GET(
         },
         Vendor: {
           include: {
-            user: {
+            User: {
               select: {
                 phone: true,
               },

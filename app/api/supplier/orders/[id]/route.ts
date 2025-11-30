@@ -33,7 +33,7 @@ export async function GET(
       include: {
         Vendor: {
           include: {
-            user: {
+            User: {
               select: {
                 name: true,
                 email: true,
@@ -71,7 +71,7 @@ export async function GET(
       typeof order.deliveryAddress === "string"
         ? order.deliveryAddress
         : JSON.stringify(order.deliveryAddress);
-    const contactPhone = order.Vendor.user.phone || "";
+    const contactPhone = order.Vendor.User.phone || "";
 
     const formattedOrder = {
       ...order,
@@ -173,7 +173,7 @@ export async function PATCH(
       include: {
         Vendor: {
           include: {
-            user: {
+            User: {
               select: {
                 name: true,
                 email: true,

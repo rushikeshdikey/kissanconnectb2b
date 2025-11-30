@@ -55,7 +55,7 @@ export async function GET(req: NextRequest) {
         },
         Vendor: {
           include: {
-            user: {
+            User: {
               select: {
                 name: true,
                 email: true,
@@ -84,7 +84,7 @@ export async function GET(req: NextRequest) {
           : JSON.stringify(order.deliveryAddress);
 
       // Get contact phone from vendor user
-      const contactPhone = order.Vendor.user.phone || "";
+      const contactPhone = order.Vendor.User.phone || "";
 
       return {
         ...order,
