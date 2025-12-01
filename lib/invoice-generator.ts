@@ -17,7 +17,7 @@ interface InvoiceData {
     address: any;
     gstNumber?: string;
   };
-  supplier: {
+  supplier?: {
     businessName: string;
     address: any;
     gstNumber?: string;
@@ -90,18 +90,23 @@ export function generateInvoicePDF(data: InvoiceData): jsPDF {
   y += 5;
   doc.setFont('Helvetica', 'normal');
   doc.setFontSize(8);
-  doc.text(data.supplier.businessName, leftCol, y);
-  y += 4;
-  const supplierAddr = formatAddress(data.supplier.address);
-  const supplierLines = doc.splitTextToSize(supplierAddr, 80);
-  doc.text(supplierLines, leftCol, y);
-  y += supplierLines.length * 4;
-  if (data.supplier.gstNumber) {
-    doc.text(`GST: ${data.supplier.gstNumber}`, leftCol, y);
+  if (data.supplier) {
+    doc.text(data.supplier.businessName, leftCol, y);
     y += 4;
-  }
-  if (data.supplier.fssaiNumber) {
-    doc.text(`FSSAI: ${data.supplier.fssaiNumber}`, leftCol, y);
+    const supplierAddr = formatAddress(data.supplier.address);
+    const supplierLines = doc.splitTextToSize(supplierAddr, 80);
+    doc.text(supplierLines, leftCol, y);
+    y += supplierLines.length * 4;
+    if (data.supplier.gstNumber) {
+      doc.text(`GST: ${data.supplier.gstNumber}`, leftCol, y);
+      y += 4;
+    }
+    if (data.supplier.fssaiNumber) {
+      doc.text(`FSSAI: ${data.supplier.fssaiNumber}`, leftCol, y);
+    }
+  } else {
+    doc.text('Not assigned', leftCol, y);
+    y += 4;
   }
 
   // Reset y for vendor column
