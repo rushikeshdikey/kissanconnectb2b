@@ -666,10 +666,7 @@ export default function HomePage() {
           <div className="flex items-center justify-between">
             {/* Logo */}
             <Link href="/" className="flex items-center gap-2">
-              <div className="text-3xl">🌾</div>
-              <span className="text-xl font-bold text-green-700">
-                VEEGIE
-              </span>
+              <img src="/logo.svg" alt="VEEGIE" className="h-10 w-auto" />
             </Link>
 
             {/* Desktop Navigation */}
