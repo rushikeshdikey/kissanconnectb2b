@@ -14,7 +14,7 @@ async function checkSupplierMismatch() {
     // Get all suppliers
     const suppliers = await prisma.supplier.findMany({
       include: {
-        user: {
+        User: {
           select: {
             name: true,
             email: true,
@@ -26,8 +26,8 @@ async function checkSupplierMismatch() {
     console.log(`📊 Total Suppliers: ${suppliers.length}\n`);
     suppliers.forEach((supplier, index) => {
       console.log(`${index + 1}. ${supplier.businessName}`);
-      console.log(`   Owner: ${supplier.user.name}`);
-      console.log(`   Email: ${supplier.user.email}`);
+      console.log(`   Owner: ${supplier.User.name}`);
+      console.log(`   Email: ${supplier.User.email}`);
       console.log(`   ID: ${supplier.id}\n`);
     });
 
@@ -35,9 +35,9 @@ async function checkSupplierMismatch() {
     const latestOrder = await prisma.order.findFirst({
       orderBy: { createdAt: "desc" },
       include: {
-        supplier: {
+        Supplier: {
           include: {
-            user: {
+            User: {
               select: {
                 name: true,
                 email: true,
@@ -45,9 +45,9 @@ async function checkSupplierMismatch() {
             },
           },
         },
-        items: {
+        OrderItem: {
           include: {
-            product: {
+            Product: {
               select: {
                 name: true,
                 supplierId: true,
@@ -66,18 +66,18 @@ async function checkSupplierMismatch() {
     console.log("📦 Latest Order:");
     console.log(`   Order Number: ${latestOrder.orderNumber}`);
     console.log(`   Status: ${latestOrder.status}`);
-    console.log(`   Assigned to Supplier: ${latestOrder.supplier.businessName}`);
-    console.log(`   Supplier Email: ${latestOrder.supplier.user.email}`);
+    console.log(`   Assigned to Supplier: ${latestOrder.Supplier.businessName}`);
+    console.log(`   Supplier Email: ${latestOrder.Supplier.User.email}`);
     console.log(`   Supplier ID: ${latestOrder.supplierId}\n`);
 
     console.log("📦 Order Items:");
-    latestOrder.items.forEach((item) => {
-      console.log(`   - ${item.product.name} (Supplier: ${item.product.supplierId})`);
+    latestOrder.OrderItem.forEach((item) => {
+      console.log(`   - ${item.Product.name} (Supplier: ${item.Product.supplierId})`);
     });
 
     console.log("\n\n💡 SOLUTION:");
     console.log("   To see this order, you need to login with:");
-    console.log(`   ✅ Email: ${latestOrder.supplier.user.email}`);
+    console.log(`   ✅ Email: ${latestOrder.Supplier.User.email}`);
     console.log(`   (Login with Google using this email)\n`);
 
     console.log("   OR reassign all products to your current supplier account.");

@@ -15,9 +15,9 @@ async function checkOrderData() {
     const latestOrder = await prisma.order.findFirst({
       orderBy: { createdAt: "desc" },
       include: {
-        items: {
+        OrderItem: {
           include: {
-            product: {
+            Product: {
               select: {
                 id: true,
                 name: true,
@@ -26,11 +26,11 @@ async function checkOrderData() {
             },
           },
         },
-        supplier: {
+        Supplier: {
           select: {
             id: true,
             businessName: true,
-            user: {
+            User: {
               select: {
                 name: true,
                 email: true,
@@ -53,27 +53,27 @@ async function checkOrderData() {
     console.log("Status:", latestOrder.status);
     console.log("\n");
 
-    if (latestOrder.supplier) {
+    if (latestOrder.Supplier) {
       console.log("✅ Order IS assigned to supplier:");
-      console.log("  Supplier Name:", latestOrder.supplier.businessName);
-      console.log("  Supplier Owner:", latestOrder.supplier.user.name);
-      console.log("  Supplier Email:", latestOrder.supplier.user.email);
+      console.log("  Supplier Name:", latestOrder.Supplier.businessName);
+      console.log("  Supplier Owner:", latestOrder.Supplier.User.name);
+      console.log("  Supplier Email:", latestOrder.Supplier.User.email);
     } else {
       console.log("❌ Order is NOT assigned to any supplier!");
     }
 
     console.log("\n📦 Order Items:");
-    latestOrder.items.forEach((item, index) => {
-      console.log(`\n  ${index + 1}. ${item.product.name}`);
-      console.log(`     Product ID: ${item.product.id}`);
-      console.log(`     Supplier ID: ${item.product.supplierId || "❌ NOT ASSIGNED"}`);
+    latestOrder.OrderItem.forEach((item, index) => {
+      console.log(`\n  ${index + 1}. ${item.Product.name}`);
+      console.log(`     Product ID: ${item.Product.id}`);
+      console.log(`     Supplier ID: ${item.Product.supplierId || "❌ NOT ASSIGNED"}`);
     });
 
     // Check all suppliers
     console.log("\n\n👥 All Suppliers in Database:");
     const suppliers = await prisma.supplier.findMany({
       include: {
-        user: {
+        User: {
           select: {
             name: true,
             email: true,
@@ -81,8 +81,8 @@ async function checkOrderData() {
         },
         _count: {
           select: {
-            products: true,
-            orders: true,
+            Product: true,
+            Order: true,
           },
         },
       },
@@ -93,10 +93,10 @@ async function checkOrderData() {
     } else {
       suppliers.forEach((supplier, index) => {
         console.log(`\n  ${index + 1}. ${supplier.businessName}`);
-        console.log(`     Owner: ${supplier.user.name}`);
-        console.log(`     Email: ${supplier.user.email}`);
-        console.log(`     Products: ${supplier._count.products}`);
-        console.log(`     Orders: ${supplier._count.orders}`);
+        console.log(`     Owner: ${supplier.User.name}`);
+        console.log(`     Email: ${supplier.User.email}`);
+        console.log(`     Products: ${supplier._count.Product}`);
+        console.log(`     Orders: ${supplier._count.Order}`);
         console.log(`     Supplier ID: ${supplier.id}`);
       });
     }
