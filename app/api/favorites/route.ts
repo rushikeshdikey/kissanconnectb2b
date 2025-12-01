@@ -35,7 +35,15 @@ export async function GET(req: NextRequest) {
       orderBy: { createdAt: "desc" },
     });
 
-    return NextResponse.json({ favorites });
+    // Format response with lowercase property names for frontend
+    const formattedFavorites = favorites.map((fav) => ({
+      id: fav.id,
+      productId: fav.productId,
+      product: fav.Product,
+      createdAt: fav.createdAt.toISOString(),
+    }));
+
+    return NextResponse.json({ favorites: formattedFavorites });
   } catch (error) {
     console.error("Get favorites error:", error);
     return NextResponse.json(
