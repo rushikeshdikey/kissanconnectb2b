@@ -91,6 +91,10 @@ export async function GET(req: NextRequest) {
         totalAmount,
         deliveryAddress,
         contactPhone,
+        vendor: {
+          ...order.Vendor,
+          user: order.Vendor.User, // Map User to lowercase user for frontend
+        },
         items: order.OrderItem.map((item) => ({
           ...item,
           totalPrice: item.total, // Map 'total' to 'totalPrice' for frontend
