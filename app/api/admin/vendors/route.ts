@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    const vendors = await prisma.vendor.findMany({
+    const rawVendors = await prisma.vendor.findMany({
       include: {
         User: {
           select: {
@@ -37,6 +37,12 @@ export async function GET(req: NextRequest) {
         createdAt: "desc",
       },
     });
+
+    // Map User to lowercase user for frontend
+    const vendors = rawVendors.map(vendor => ({
+      ...vendor,
+      user: vendor.User,
+    }));
 
     return NextResponse.json({ vendors });
   } catch (error) {

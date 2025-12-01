@@ -58,12 +58,14 @@ export default function LoginPage() {
     <div className="p-6">
       <Card>
         <CardHeader className="space-y-3 text-center">
-          <div className="mx-auto text-6xl mb-2">🌾</div>
+          <div className="mx-auto mb-4">
+            <img src="/logo.svg" alt="VEEGIE" className="h-24 w-auto mx-auto" />
+          </div>
           <CardTitle className="text-2xl font-bold text-green-800">
             Welcome to VEEGIE
           </CardTitle>
           <CardDescription className="text-base">
-            B2B Marketplace for Fresh Produce
+            Fresh Produce, Direct to Business
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
