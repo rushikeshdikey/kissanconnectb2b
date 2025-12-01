@@ -13,7 +13,7 @@ async function main() {
     create: {
       email: "supplier@kissanb2b.com",
       name: "Mumbai Mandi Supplier",
-      phone: "9876543210",
+      phone: "7775879463",
       phoneVerified: new Date(),
       role: "SUPPLIER",
     },
@@ -139,7 +139,7 @@ async function main() {
       slug: "spinach-palak",
       description: "Fresh green spinach leaves, rich in iron and vitamins",
       categoryId: "cat-1",
-      image: "https://images.unsplash.com/photo-1576045057995-568f588f82fb?w=400",
+      image: "https://placehold.co/400x400/22c55e/white?text=Product",
       images: [],
       basePrice: 4000, // ₹40/kg
       unit: "KG",
@@ -159,7 +159,7 @@ async function main() {
       slug: "coriander-leaves",
       description: "Fresh coriander leaves for garnishing and cooking",
       categoryId: "cat-1",
-      image: "https://images.unsplash.com/photo-1598030486057-22ffc144a990?w=400",
+      image: "https://placehold.co/400x400/22c55e/white?text=Product",
       images: [],
       basePrice: 6000, // ₹60/kg
       unit: "KG",
@@ -179,7 +179,7 @@ async function main() {
       slug: "fenugreek-leaves",
       description: "Fresh methi leaves with unique aroma",
       categoryId: "cat-1",
-      image: "https://images.unsplash.com/photo-1598030486057-191e28faabd0?w=400",
+      image: "https://placehold.co/400x400/22c55e/white?text=Product",
       images: [],
       basePrice: 5000, // ₹50/kg
       unit: "KG",
@@ -200,7 +200,7 @@ async function main() {
       slug: "potato-aloo",
       description: "Fresh potatoes, perfect for all types of cooking",
       categoryId: "cat-2",
-      image: "https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=400",
+      image: "https://placehold.co/400x400/22c55e/white?text=Product",
       images: [],
       basePrice: 3000, // ₹30/kg
       unit: "KG",
@@ -220,7 +220,7 @@ async function main() {
       slug: "onion-pyaz",
       description: "Fresh red onions from Nashik",
       categoryId: "cat-2",
-      image: "https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb?w=400",
+      image: "https://placehold.co/400x400/22c55e/white?text=Product",
       images: [],
       basePrice: 4500, // ₹45/kg
       unit: "KG",
@@ -240,7 +240,7 @@ async function main() {
       slug: "carrot-gajar",
       description: "Fresh orange carrots, crunchy and sweet",
       categoryId: "cat-2",
-      image: "https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?w=400",
+      image: "https://placehold.co/400x400/22c55e/white?text=Product",
       images: [],
       basePrice: 5500, // ₹55/kg
       unit: "KG",
@@ -261,7 +261,7 @@ async function main() {
       slug: "tomato-tamatar",
       description: "Fresh red tomatoes, perfect for cooking and salads",
       categoryId: "cat-4",
-      image: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=400",
+      image: "https://placehold.co/400x400/22c55e/white?text=Product",
       images: [],
       basePrice: 6000, // ₹60/kg
       unit: "KG",
@@ -281,7 +281,7 @@ async function main() {
       slug: "capsicum-bell-pepper",
       description: "Fresh green capsicum, crunchy and flavorful",
       categoryId: "cat-4",
-      image: "https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?w=400",
+      image: "https://placehold.co/400x400/22c55e/white?text=Product",
       images: [],
       basePrice: 8000, // ₹80/kg
       unit: "KG",
@@ -301,7 +301,7 @@ async function main() {
       slug: "cauliflower",
       description: "Fresh white cauliflower heads",
       categoryId: "cat-4",
-      image: "https://images.unsplash.com/photo-1568584711075-3d021a7c3ca3?w=400",
+      image: "https://placehold.co/400x400/22c55e/white?text=Product",
       images: [],
       basePrice: 7000, // ₹70/kg
       unit: "KG",
@@ -321,7 +321,7 @@ async function main() {
       slug: "cabbage",
       description: "Fresh green cabbage, perfect for salads and cooking",
       categoryId: "cat-4",
-      image: "https://images.unsplash.com/photo-1594282696760-0b0a8b7e8af8?w=400",
+      image: "https://placehold.co/400x400/22c55e/white?text=Product",
       images: [],
       basePrice: 4000, // ₹40/kg
       unit: "KG",
@@ -341,7 +341,7 @@ async function main() {
       slug: "cucumber",
       description: "Fresh green cucumbers, crispy and refreshing",
       categoryId: "cat-4",
-      image: "https://images.unsplash.com/photo-1604977042946-1eecc30f269e?w=400",
+      image: "https://placehold.co/400x400/22c55e/white?text=Product",
       images: [],
       basePrice: 3500, // ₹35/kg
       unit: "KG",
@@ -361,7 +361,7 @@ async function main() {
       slug: "lady-finger-okra",
       description: "Fresh tender bhindi, perfect for frying",
       categoryId: "cat-4",
-      image: "https://images.unsplash.com/photo-1599806270844-7cfd3e7c0bf9?w=400",
+      image: "https://placehold.co/400x400/22c55e/white?text=Product",
       images: [],
       basePrice: 6500, // ₹65/kg
       unit: "KG",
@@ -382,7 +382,7 @@ async function main() {
       slug: "green-beans",
       description: "Fresh green beans, tender and crunchy",
       categoryId: "cat-4",
-      image: "https://images.unsplash.com/photo-1599377671118-186c94ad5c1d?w=400",
+      image: "https://placehold.co/400x400/22c55e/white?text=Product",
       images: [],
       basePrice: 5500, // ₹55/kg
       unit: "KG",
@@ -402,7 +402,7 @@ async function main() {
       slug: "brinjal-eggplant",
       description: "Fresh purple brinjal, perfect for curries",
       categoryId: "cat-4",
-      image: "https://images.unsplash.com/photo-1623238194661-02cf3b67a9d7?w=400",
+      image: "https://placehold.co/400x400/22c55e/white?text=Product",
       images: [],
       basePrice: 4500, // ₹45/kg
       unit: "KG",
@@ -422,7 +422,7 @@ async function main() {
       slug: "bitter-gourd",
       description: "Fresh bitter gourd, rich in nutrients",
       categoryId: "cat-4",
-      image: "https://images.unsplash.com/photo-1607531999848-91d8fa541781?w=400",
+      image: "https://placehold.co/400x400/22c55e/white?text=Product",
       images: [],
       basePrice: 6000, // ₹60/kg
       unit: "KG",
@@ -442,7 +442,7 @@ async function main() {
       slug: "bottle-gourd",
       description: "Fresh bottle gourd, light green and tender",
       categoryId: "cat-4",
-      image: "https://images.unsplash.com/photo-1625650122334-f15b06f88aa6?w=400",
+      image: "https://placehold.co/400x400/22c55e/white?text=Product",
       images: [],
       basePrice: 3500, // ₹35/kg
       unit: "KG",
@@ -462,7 +462,7 @@ async function main() {
       slug: "ridge-gourd",
       description: "Fresh ridge gourd with tender skin",
       categoryId: "cat-4",
-      image: "https://images.unsplash.com/photo-1608512004756-0f67f98dd80c?w=400",
+      image: "https://placehold.co/400x400/22c55e/white?text=Product",
       images: [],
       basePrice: 4000, // ₹40/kg
       unit: "KG",
@@ -482,7 +482,7 @@ async function main() {
       slug: "pumpkin",
       description: "Fresh orange pumpkin, sweet and nutritious",
       categoryId: "cat-4",
-      image: "https://images.unsplash.com/photo-1570586437263-ab629fccc818?w=400",
+      image: "https://placehold.co/400x400/22c55e/white?text=Product",
       images: [],
       basePrice: 3000, // ₹30/kg
       unit: "KG",
@@ -503,7 +503,7 @@ async function main() {
       slug: "nagpur-orange",
       description: "Famous Nagpur oranges, sweet and juicy",
       categoryId: "cat-3",
-      image: "https://images.unsplash.com/photo-1580052614034-c55d20bfee3b?w=400",
+      image: "https://placehold.co/400x400/22c55e/white?text=Product",
       images: [],
       basePrice: 8000, // ₹80/kg
       unit: "KG",
@@ -523,7 +523,7 @@ async function main() {
       slug: "banana",
       description: "Fresh ripe bananas, rich in potassium",
       categoryId: "cat-3",
-      image: "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=400",
+      image: "https://placehold.co/400x400/22c55e/white?text=Product",
       images: [],
       basePrice: 5000, // ₹50/dozen
       unit: "DOZEN",
@@ -543,7 +543,7 @@ async function main() {
       slug: "pomegranate",
       description: "Fresh pomegranates with ruby red seeds",
       categoryId: "cat-3",
-      image: "https://images.unsplash.com/photo-1590668619799-f3d76f34d8c7?w=400",
+      image: "https://placehold.co/400x400/22c55e/white?text=Product",
       images: [],
       basePrice: 12000, // ₹120/kg
       unit: "KG",
@@ -563,7 +563,7 @@ async function main() {
       slug: "grapes",
       description: "Fresh green grapes, sweet and seedless",
       categoryId: "cat-3",
-      image: "https://images.unsplash.com/photo-1599819177686-c7f326f3fa5e?w=400",
+      image: "https://placehold.co/400x400/22c55e/white?text=Product",
       images: [],
       basePrice: 10000, // ₹100/kg
       unit: "KG",

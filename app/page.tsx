@@ -1689,11 +1689,11 @@ export default function HomePage() {
                 : "मदत हवी आहे?"}
             </p>
             <a
-              href="tel:+919876543210"
+              href="tel:+917775879463"
               className="text-2xl font-bold underline flex items-center justify-center gap-2"
             >
               <Phone className="h-6 w-6" />
-              +91 98765 43210
+              +91 77758 79463
             </a>
           </div>
         </div>
@@ -1750,15 +1750,15 @@ export default function HomePage() {
                 <div className="flex items-center gap-2">
                   <Phone className="h-5 w-5 text-green-400" />
                   <a
-                    href="tel:+919876543210"
+                    href="tel:+917775879463"
                     className="hover:text-white transition-colors"
                   >
-                    +91 98765 43210
+                    +91 77758 79463
                   </a>
                 </div>
                 <div>
                   <a
-                    href="https://wa.me/919876543210"
+                    href="https://wa.me/917775879463"
                     className="text-green-400 hover:text-green-300 transition-colors"
                   >
                     {t.footer.whatsapp[lang]}

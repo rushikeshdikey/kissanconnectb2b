@@ -166,7 +166,7 @@ export default function PrivacyPage() {
               If you have questions about this Privacy Policy or our data practices, please contact us:
               <br />
               <br />
-              <strong>Phone:</strong> +91 98765 43210
+              <strong>Phone:</strong> +91 77758 79463
               <br />
               <strong>Operating Hours:</strong> 5 AM to 10 PM daily
               <br />

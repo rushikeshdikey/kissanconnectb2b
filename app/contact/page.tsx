@@ -33,10 +33,10 @@ export default function ContactPage() {
                 </div>
               </div>
               <a
-                href="tel:+919876543210"
+                href="tel:+917775879463"
                 className="text-2xl font-bold text-green-600 hover:text-green-700"
               >
-                +91 98765 43210
+                +91 77758 79463
               </a>
               <p className="text-gray-600 mt-2">Available 5 AM - 10 PM daily</p>
             </CardContent>
@@ -55,7 +55,7 @@ export default function ContactPage() {
                 </div>
               </div>
               <a
-                href="https://wa.me/919876543210"
+                href="https://wa.me/917775879463"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-block"
@@ -153,8 +153,8 @@ export default function ContactPage() {
             <p className="text-lg">
               <Phone className="inline h-5 w-5 text-green-600 mr-2" />
               <strong>Phone:</strong>{" "}
-              <a href="tel:+919876543210" className="text-green-600 hover:text-green-700">
-                +91 98765 43210
+              <a href="tel:+917775879463" className="text-green-600 hover:text-green-700">
+                +91 77758 79463
               </a>
             </p>
             <p className="text-gray-600">Our team will get back to you within 24 hours.</p>

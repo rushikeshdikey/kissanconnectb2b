@@ -265,7 +265,7 @@ export default function RegisterPage() {
                 <Input
                   id="supplier-phone"
                   {...registerSupplier("phone")}
-                  placeholder="9876543210"
+                  placeholder="7775879463"
                   maxLength={10}
                 />
                 {errorsSupplier.phone && (
@@ -456,7 +456,7 @@ export default function RegisterPage() {
                 <Input
                   id="phone"
                   {...registerVendor("phone")}
-                  placeholder="9876543210"
+                  placeholder="7775879463"
                   maxLength={10}
                 />
                 {errorsVendor.phone && (

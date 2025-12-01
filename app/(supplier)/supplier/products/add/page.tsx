@@ -35,6 +35,8 @@ export default function AddProductPage() {
     description: "",
     categoryId: "",
     image: "",
+    // default placeholder image to avoid broken image links
+    image: "https://placehold.co/400x400/22c55e/white?text=Product",
     basePrice: "",
     unit: "KG",
     minimumOrder: "",

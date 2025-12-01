@@ -99,7 +99,7 @@ export async function POST(req: NextRequest) {
         slug: `${slug}-${Date.now()}`,
         description,
         categoryId,
-        image: image || "https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=400",
+        image: image || "https://placehold.co/400x400/22c55e/white?text=Product",
         images: [],
         basePrice: parseInt(basePrice),
         unit,
