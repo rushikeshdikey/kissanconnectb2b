@@ -20,7 +20,7 @@ model Account {
   scope             String?
   id_token          String?
   session_state     String?
-  User              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([provider, providerAccountId])
 }
@@ -247,7 +247,7 @@ model Session {
   sessionToken String   @unique
   userId       String
   expires      DateTime
-  User         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Supplier {
@@ -302,8 +302,8 @@ model User {
   role          UserRole  @default(VENDOR)
   createdAt     DateTime  @default(now())
   updatedAt         DateTime      @updatedAt
-  Account       Account[]
-  Session       Session[]
+  accounts      Account[]
+  sessions      Session[]
   Supplier      Supplier?
   Vendor        Vendor?
 
