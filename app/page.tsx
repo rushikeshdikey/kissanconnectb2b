@@ -666,7 +666,7 @@ export default function HomePage() {
           <div className="flex items-center justify-between">
             {/* Logo */}
             <Link href="/" className="flex items-center gap-2">
-              <img src="/logo.svg" alt="VEEGIE" className="h-12 w-auto" />
+              <img src="/logo.svg" alt="VEEGIE" className="h-20 w-auto" />
             </Link>
 
             {/* Desktop Navigation */}
