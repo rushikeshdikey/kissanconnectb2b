@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
     };
 
     if (category && category !== "all") {
-      where.category = { slug: category };
+      where.Category = { slug: category };
     }
 
     if (search) {
