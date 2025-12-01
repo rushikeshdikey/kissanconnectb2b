@@ -147,7 +147,7 @@ export default function HomePage() {
     // Problem-Solution
     problemSolution: {
       title: {
-        en: "Why Kissan B2B Connect?",
+        en: "Why VEEGIE?",
         hi: "किसान B2B Connect क्यों?",
         mr: "किसान B2B Connect का?",
       },
@@ -525,7 +525,7 @@ export default function HomePage() {
         mr: "वारंवार विचारले जाणारे प्रश्न",
       },
       q1: {
-        en: "Is Kissan B2B Connect only for Nagpur?",
+        en: "Is VEEGIE only for Nagpur?",
         hi: "क्या किसान B2B Connect केवल नागपुर के लिए है?",
         mr: "किसान B2B Connect फक्त नागपूरसाठी आहे का?",
       },
@@ -570,7 +570,7 @@ export default function HomePage() {
         mr: "मोबाइल अॅप उपलब्ध आहे का?",
       },
       a5: {
-        en: "Yes! You can access Kissan B2B Connect through our mobile-optimized website on any smartphone. We're also working on dedicated Android and iOS apps coming soon.",
+        en: "Yes! You can access VEEGIE through our mobile-optimized website on any smartphone. We're also working on dedicated Android and iOS apps coming soon.",
         hi: "हां! आप किसी भी स्मार्टफोन पर हमारी मोबाइल-अनुकूलित वेबसाइट के माध्यम से किसान B2B Connect तक पहुंच सकते हैं। हम जल्द ही आने वाले समर्पित Android और iOS ऐप पर भी काम कर रहे हैं।",
         mr: "होय! तुम्ही कोणत्याही स्मार्टफोनवर आमच्या मोबाइल-ऑप्टिमाइझ वेबसाइटद्वारे किसान B2B Connect मध्ये प्रवेश करू शकता. आम्ही लवकरच येणार्‍या समर्पित Android आणि iOS अॅप्सवर देखील काम करत आहोत.",
       },
@@ -668,7 +668,7 @@ export default function HomePage() {
             <Link href="/" className="flex items-center gap-2">
               <div className="text-3xl">🌾</div>
               <span className="text-xl font-bold text-green-700">
-                Kissan B2B Connect
+                VEEGIE
               </span>
             </Link>
 
@@ -1654,7 +1654,7 @@ export default function HomePage() {
           </h2>
           <p className="text-xl mb-12 text-green-100">
             {lang === "en"
-              ? "Join Kissan B2B Connect today and transform your vegetable business"
+              ? "Join VEEGIE today and transform your vegetable business"
               : lang === "hi"
               ? "आज ही किसान B2B Connect में शामिल हों और अपने सब्जी व्यवसाय को बदलें"
               : "आज किसान B2B Connect मध्ये सामील व्हा आणि तुमचा भाजी व्यवसाय बदला"}
@@ -1710,7 +1710,7 @@ export default function HomePage() {
               <div className="flex items-center gap-2 mb-4">
                 <div className="text-3xl">🌾</div>
                 <span className="text-2xl font-bold text-white">
-                  Kissan B2B Connect
+                  VEEGIE
                 </span>
               </div>
               <p className="text-lg mb-2">{t.footer.tagline[lang]}</p>
@@ -1772,7 +1772,7 @@ export default function HomePage() {
           </div>
 
           <div className="border-t border-gray-800 pt-8 text-center">
-            <p>&copy; 2025 Kissan B2B Connect. All rights reserved.</p>
+            <p>&copy; 2025 VEEGIE. All rights reserved.</p>
           </div>
         </div>
       </footer>

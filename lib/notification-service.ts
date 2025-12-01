@@ -102,7 +102,7 @@ async function sendWhatsAppNotification(
     }
 
     // Format message with template
-    const formattedMessage = `*${title}*\n\n${message}\n\n_Kissan B2B Connect_`;
+    const formattedMessage = `*${title}*\n\n${message}\n\n_VEEGIE - Fresh Produce, Direct to Business_`;
 
     // Send via WhatsApp API
     const response = await fetch(WHATSAPP_API_URL, {

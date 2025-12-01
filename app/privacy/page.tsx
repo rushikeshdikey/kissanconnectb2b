@@ -20,7 +20,7 @@ export default function PrivacyPage() {
           <section className="mb-8">
             <h2 className="text-2xl font-bold text-green-700 mb-4">1. Introduction</h2>
             <p className="text-gray-700 leading-relaxed">
-              Kissan B2B Connect (&quot;we,&quot; &quot;our,&quot; or &quot;us&quot;) is committed to protecting your privacy. This
+              VEEGIE (&quot;we,&quot; &quot;our,&quot; or &quot;us&quot;) is committed to protecting your privacy. This
               Privacy Policy explains how we collect, use, disclose, and safeguard your information when
               you use our platform.
             </p>

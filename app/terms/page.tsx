@@ -20,7 +20,7 @@ export default function TermsPage() {
           <section className="mb-8">
             <h2 className="text-2xl font-bold text-green-700 mb-4">1. Acceptance of Terms</h2>
             <p className="text-gray-700 leading-relaxed">
-              By accessing and using Kissan B2B Connect (&quot;the Platform&quot;), you accept and agree to be
+              By accessing and using VEEGIE (&quot;the Platform&quot;), you accept and agree to be
               bound by the terms and provision of this agreement. If you do not agree to abide by the
               above, please do not use this service.
             </p>
@@ -112,7 +112,7 @@ export default function TermsPage() {
           <section className="mb-8">
             <h2 className="text-2xl font-bold text-green-700 mb-4">6. Limitation of Liability</h2>
             <p className="text-gray-700 leading-relaxed">
-              Kissan B2B Connect acts as a marketplace platform connecting vendors and suppliers. We are
+              VEEGIE acts as a marketplace platform connecting vendors and suppliers. We are
               not responsible for the quality of products, delivery delays beyond our control, or disputes
               between users. Our liability is limited to the transaction value.
             </p>

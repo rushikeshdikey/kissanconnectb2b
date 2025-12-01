@@ -42,8 +42,7 @@ export default function SupplierLayout({ children }: { children: React.ReactNode
         <div className="max-w-7xl mx-auto px-4">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center gap-2">
-              <span className="text-2xl">🌾</span>
-              <span className="font-bold text-green-800">Kissan B2B</span>
+              <img src="/logo.svg" alt="VEEGIE" className="h-10 w-auto" />
               <span className="text-sm text-gray-500 ml-2">Supplier Portal</span>
             </div>
 

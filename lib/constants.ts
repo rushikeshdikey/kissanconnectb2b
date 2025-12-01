@@ -1,5 +1,5 @@
-export const APP_NAME = "Kissan B2B Connect";
-export const APP_DESCRIPTION = "B2B Marketplace for Fresh Produce";
+export const APP_NAME = "VEEGIE";
+export const APP_DESCRIPTION = "Fresh Produce, Direct to Business";
 
 // Delivery
 export const FREE_DELIVERY_THRESHOLD = 200000; // ₹2000 in paise

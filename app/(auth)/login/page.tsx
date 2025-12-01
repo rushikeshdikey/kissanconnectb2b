@@ -60,7 +60,7 @@ export default function LoginPage() {
         <CardHeader className="space-y-3 text-center">
           <div className="mx-auto text-6xl mb-2">🌾</div>
           <CardTitle className="text-2xl font-bold text-green-800">
-            Welcome to Kissan B2B Connect
+            Welcome to VEEGIE
           </CardTitle>
           <CardDescription className="text-base">
             B2B Marketplace for Fresh Produce

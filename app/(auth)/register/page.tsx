@@ -136,7 +136,7 @@ export default function RegisterPage() {
         throw new Error(result.error || "Registration failed");
       }
 
-      toast.success("Registration successful! Welcome to Kissan B2B Connect");
+      toast.success("Registration successful! Welcome to VEEGIE");
 
       // Update session to reflect vendor profile completion
       await update({
@@ -171,7 +171,7 @@ export default function RegisterPage() {
         throw new Error(result.error || "Registration failed");
       }
 
-      toast.success("Supplier registration successful! Welcome to Kissan B2B Connect");
+      toast.success("Supplier registration successful! Welcome to VEEGIE");
 
       // Update session to reflect supplier profile completion
       await update({

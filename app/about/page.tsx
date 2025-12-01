@@ -13,13 +13,13 @@ export default function AboutPage() {
           </Button>
         </Link>
 
-        <h1 className="text-4xl font-bold text-gray-900 mb-6">About Kissan B2B Connect</h1>
+        <h1 className="text-4xl font-bold text-gray-900 mb-6">About VEEGIE</h1>
 
         <div className="prose prose-lg max-w-none">
           <section className="mb-8">
             <h2 className="text-2xl font-bold text-green-700 mb-4">Our Mission</h2>
             <p className="text-gray-700 leading-relaxed">
-              Kissan B2B Connect is revolutionizing the way fresh produce moves from farm to business in
+              VEEGIE is revolutionizing the way fresh produce moves from farm to business in
               India. We&apos;re building a transparent, efficient marketplace that connects vegetable vendors
               (restaurants, hotels, retail shops) directly with farmers and mandi traders.
             </p>
@@ -44,7 +44,7 @@ export default function AboutPage() {
           <section className="mb-8">
             <h2 className="text-2xl font-bold text-green-700 mb-4">Our Story</h2>
             <p className="text-gray-700 leading-relaxed">
-              Founded in Nagpur, Kissan B2B Connect was born from a simple observation: too many
+              Founded in Nagpur, VEEGIE was born from a simple observation: too many
               middlemen were taking profits from the vegetable supply chain, leaving both farmers and
               restaurants with less. We set out to create a platform that eliminates unnecessary
               intermediaries while maintaining quality and reliability.
@@ -75,7 +75,7 @@ export default function AboutPage() {
             <h2 className="text-2xl font-bold text-green-700 mb-4">Join Us</h2>
             <p className="text-gray-700 leading-relaxed mb-6">
               Whether you&apos;re a restaurant looking for reliable fresh produce or a farmer seeking
-              predictable demand, Kissan B2B Connect is here to serve you. Join our growing network
+              predictable demand, VEEGIE is here to serve you. Join our growing network
               and experience the future of B2B vegetable trading.
             </p>
             <div className="flex gap-4">
