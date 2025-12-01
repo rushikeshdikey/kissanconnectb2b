@@ -29,7 +29,13 @@ export async function GET(req: NextRequest) {
       orderBy: { createdAt: "desc" },
     });
 
-    return NextResponse.json({ products });
+    // Format products with lowercase category for frontend
+    const formattedProducts = products.map(product => ({
+      ...product,
+      category: product.Category, // Map Category to lowercase category
+    }));
+
+    return NextResponse.json({ products: formattedProducts });
   } catch (error) {
     console.error("Get supplier products error:", error);
     return NextResponse.json({ error: "Failed to fetch products" }, { status: 500 });
