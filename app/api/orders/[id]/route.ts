@@ -48,9 +48,20 @@ export async function GET(
           include: {
             User: {
               select: {
+                name: true,
+                email: true,
                 phone: true,
               },
             },
+          },
+        },
+        Supplier: {
+          select: {
+            id: true,
+            businessName: true,
+            address: true,
+            gstNumber: true,
+            fssaiNumber: true,
           },
         },
       },
@@ -60,7 +71,31 @@ export async function GET(
       return NextResponse.json({ error: "Order not found" }, { status: 404 });
     }
 
-    return NextResponse.json({ order });
+    // Format order with supplier and vendor details for invoice
+    const formattedOrder = {
+      ...order,
+      items: order.OrderItem.map((item) => ({
+        id: item.id,
+        quantity: item.quantity,
+        pricePerUnit: item.pricePerUnit,
+        total: item.total,
+        product: item.Product,
+      })),
+      vendor: {
+        businessName: vendor.businessName,
+        address: vendor.address,
+        gstNumber: vendor.gstNumber,
+        user: order.Vendor.User,
+      },
+      supplier: order.Supplier ? {
+        businessName: order.Supplier.businessName,
+        address: order.Supplier.address,
+        gstNumber: order.Supplier.gstNumber,
+        fssaiNumber: order.Supplier.fssaiNumber,
+      } : null,
+    };
+
+    return NextResponse.json({ order: formattedOrder });
   } catch (error) {
     console.error("Get order error:", error);
     return NextResponse.json({ error: "Failed to fetch order" }, { status: 500 });

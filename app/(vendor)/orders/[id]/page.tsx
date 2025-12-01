@@ -15,9 +15,12 @@ import {
   Phone,
   Calendar,
   Loader2,
+  Download,
+  Printer,
 } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 import toast from "react-hot-toast";
+import { downloadInvoice, printInvoice } from "@/lib/invoice-generator";
 
 interface OrderItem {
   id: string;
@@ -47,10 +50,21 @@ interface Order {
   createdAt: string;
   items: OrderItem[];
   vendor: {
+    businessName: string;
+    address: string;
+    gstNumber?: string;
     user: {
+      name?: string;
+      email?: string;
       phone?: string;
     };
   };
+  supplier?: {
+    businessName: string;
+    address: string;
+    gstNumber?: string;
+    fssaiNumber?: string;
+  } | null;
 }
 
 export default function OrderDetailPage() {
@@ -116,17 +130,101 @@ export default function OrderDetailPage() {
     return colors[status] || "bg-gray-100 text-gray-800";
   };
 
+  const handleDownloadInvoice = () => {
+    if (!order) return;
+
+    try {
+      const invoiceData = {
+        orderNumber: order.orderNumber,
+        createdAt: new Date(order.createdAt),
+        vendor: order.vendor,
+        supplier: order.supplier || undefined,
+        items: order.items.map((item) => ({
+          name: item.product.name,
+          nameHindi: item.product.nameHindi,
+          quantity: item.quantity,
+          unit: item.product.unit,
+          pricePerUnit: item.pricePerUnit,
+          total: item.total,
+        })),
+        subtotal: order.subtotal || order.total,
+        deliveryFee: 0,
+        tax: 0,
+        discount: 0,
+        total: order.total,
+        deliveryAddress: order.deliveryAddress,
+        deliverySlot: new Date(order.createdAt),
+        paymentMethod: order.paymentMethod,
+        paymentStatus: order.paymentStatus || "PENDING",
+      };
+
+      downloadInvoice(invoiceData);
+      toast.success("Invoice downloaded successfully!");
+    } catch (error) {
+      console.error("Download invoice error:", error);
+      toast.error("Failed to download invoice");
+    }
+  };
+
+  const handlePrintInvoice = () => {
+    if (!order) return;
+
+    try {
+      const invoiceData = {
+        orderNumber: order.orderNumber,
+        createdAt: new Date(order.createdAt),
+        vendor: order.vendor,
+        supplier: order.supplier || undefined,
+        items: order.items.map((item) => ({
+          name: item.product.name,
+          nameHindi: item.product.nameHindi,
+          quantity: item.quantity,
+          unit: item.product.unit,
+          pricePerUnit: item.pricePerUnit,
+          total: item.total,
+        })),
+        subtotal: order.subtotal || order.total,
+        deliveryFee: 0,
+        tax: 0,
+        discount: 0,
+        total: order.total,
+        deliveryAddress: order.deliveryAddress,
+        deliverySlot: new Date(order.createdAt),
+        paymentMethod: order.paymentMethod,
+        paymentStatus: order.paymentStatus || "PENDING",
+      };
+
+      printInvoice(invoiceData);
+      toast.success("Opening invoice for printing...");
+    } catch (error) {
+      console.error("Print invoice error:", error);
+      toast.error("Failed to print invoice");
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 pb-24">
       {/* Header */}
       <div className="bg-white border-b">
         <div className="max-w-7xl mx-auto px-4 py-4">
-          <Link href="/products">
-            <Button variant="ghost" size="sm">
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Back to Products
-            </Button>
-          </Link>
+          <div className="flex items-center justify-between">
+            <Link href="/products">
+              <Button variant="ghost" size="sm">
+                <ArrowLeft className="h-4 w-4 mr-2" />
+                Back to Products
+              </Button>
+            </Link>
+            <div className="flex gap-2">
+              <Button variant="outline" size="sm" onClick={handlePrintInvoice}>
+                <Printer className="h-4 w-4 mr-2" />
+                Print Invoice
+              </Button>
+              <Button variant="outline" size="sm" onClick={handleDownloadInvoice}>
+                <Download className="h-4 w-4 mr-2" />
+                Download Invoice
+              </Button>
+            </div>
+          </div>
         </div>
       </div>
 
