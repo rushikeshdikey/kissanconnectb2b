@@ -98,6 +98,7 @@ export async function GET(req: NextRequest) {
         items: order.OrderItem.map((item) => ({
           ...item,
           totalPrice: item.total, // Map 'total' to 'totalPrice' for frontend
+          product: item.Product, // Map Product to lowercase product for frontend
         })),
       };
     });
