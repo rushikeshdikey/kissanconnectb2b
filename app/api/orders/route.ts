@@ -211,7 +211,7 @@ export async function GET(req: NextRequest) {
     }
 
     // Get all orders for this vendor
-    const orders = await prisma.order.findMany({
+    const rawOrders = await prisma.order.findMany({
       where: { vendorId: vendor.id },
       include: {
         OrderItem: {
@@ -227,6 +227,19 @@ export async function GET(req: NextRequest) {
       },
       orderBy: { createdAt: "desc" },
     });
+
+    // Map capitalized relations to lowercase for frontend
+    const orders = rawOrders.map(order => ({
+      ...order,
+      items: order.OrderItem.map(item => ({
+        ...item,
+        product: {
+          ...item.Product,
+          category: item.Product.Category,
+          supplier: item.Product.Supplier,
+        },
+      })),
+    }));
 
     return NextResponse.json({ orders });
   } catch (error) {

@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
       ];
     }
 
-    const [products, total] = await Promise.all([
+    const [rawProducts, total] = await Promise.all([
       prisma.product.findMany({
         where,
         include: {
@@ -45,6 +45,13 @@ export async function GET(req: NextRequest) {
       }),
       prisma.product.count({ where }),
     ]);
+
+    // Map capitalized relations to lowercase for frontend
+    const products = rawProducts.map(product => ({
+      ...product,
+      category: product.Category,
+      supplier: product.Supplier,
+    }));
 
     return NextResponse.json({
       products,

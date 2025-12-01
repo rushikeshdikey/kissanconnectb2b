@@ -39,7 +39,11 @@ export async function GET(req: NextRequest) {
     const formattedFavorites = favorites.map((fav) => ({
       id: fav.id,
       productId: fav.productId,
-      product: fav.Product,
+      product: {
+        ...fav.Product,
+        category: fav.Product.Category,
+        supplier: fav.Product.Supplier,
+      },
       createdAt: fav.createdAt.toISOString(),
     }));
 
