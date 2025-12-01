@@ -1,6 +1,6 @@
-# 🌾 Kissan B2B Connect
+# 🥬 VEEGIE
 
-A production-ready B2B marketplace PWA that connects vegetable vendors (restaurants, retailers, hotels) with farmers and mandi suppliers in India.
+Fresh Produce, Direct to Business - A production-ready B2B marketplace PWA that connects restaurants, retailers, and hotels with fresh produce suppliers across India.
 
 ## 🚀 Tech Stack
 
@@ -36,7 +36,7 @@ A production-ready B2B marketplace PWA that connects vegetable vendors (restaura
 ## 📁 Project Structure
 
 ```
-kissanconnectb2b/
+veegie/
 ├── app/                        # Next.js 14 App Router
 │   ├── (auth)/                 # Auth routes (login, register)
 │   ├── (vendor)/               # Vendor routes (products, cart, orders)
@@ -82,7 +82,7 @@ kissanconnectb2b/
 1. **Clone the repository**
    ```bash
    git clone <repository-url>
-   cd kissanconnectb2b
+   cd veegie
    ```
 
 2. **Install dependencies**

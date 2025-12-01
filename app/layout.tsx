@@ -7,18 +7,19 @@ import { SessionProvider } from "@/components/providers/session-provider";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Kissan B2B Connect - Fresh Produce Marketplace Nagpur",
+  title: "VEEGIE - Fresh Produce, Direct to Business",
   description:
-    "Nagpur's B2B marketplace connecting restaurants, hotels & retailers with fresh produce suppliers. Order vegetables & fruits with early morning delivery (5-8 AM). Net-2 credit available.",
+    "India's premier B2B marketplace connecting restaurants, hotels & retailers with fresh produce suppliers. Order vegetables & fruits with early morning delivery (5-8 AM). Net-2 credit available.",
   manifest: "/manifest.json",
   icons: {
-    icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🌾</text></svg>",
+    icon: "/favicon.ico",
+    apple: "/favicon.ico",
   },
   themeColor: "#16a34a",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Kissan B2B",
+    title: "VEEGIE",
   },
   formatDetection: {
     telephone: false,
@@ -30,21 +31,22 @@ export const metadata: Metadata = {
     userScalable: true,
   },
   keywords: [
+    "VEEGIE",
     "B2B marketplace",
     "fresh vegetables",
-    "Nagpur",
     "wholesale vegetables",
     "restaurant supply",
     "mandi suppliers",
     "fresh produce",
     "vegetable delivery",
+    "India",
   ],
-  authors: [{ name: "Kissan B2B Connect" }],
+  authors: [{ name: "VEEGIE" }],
   generator: "Next.js",
-  applicationName: "Kissan B2B Connect",
+  applicationName: "VEEGIE",
   referrer: "origin-when-cross-origin",
-  creator: "Kissan B2B Connect",
-  publisher: "Kissan B2B Connect",
+  creator: "VEEGIE",
+  publisher: "VEEGIE",
 };
 
 export default function RootLayout({

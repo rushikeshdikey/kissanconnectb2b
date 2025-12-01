@@ -1,7 +1,7 @@
 {
-  "name": "Kissan B2B Connect - Fresh Produce Marketplace",
-  "short_name": "Kissan B2B",
-  "description": "Nagpur's B2B marketplace connecting restaurants, hotels & retailers with fresh produce suppliers. Order vegetables & fruits with early morning delivery.",
+  "name": "VEEGIE - Fresh Produce, Direct to Business",
+  "short_name": "VEEGIE",
+  "description": "India's premier B2B marketplace connecting restaurants, hotels & retailers with fresh produce suppliers. Order vegetables & fruits with early morning delivery.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",

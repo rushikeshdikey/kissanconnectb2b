@@ -77,7 +77,7 @@ export async function POST(req: NextRequest) {
     const today = new Date();
     const year = today.getFullYear().toString().slice(-2);
     const orderCount = await prisma.order.count();
-    const orderNumber = `KBC${year}${String(orderCount + 1).padStart(5, "0")}`;
+    const orderNumber = `VGE${year}${String(orderCount + 1).padStart(5, "0")}`;
 
     // Default delivery slot to next day 6 AM
     const deliverySlot = new Date();
