@@ -63,7 +63,7 @@ export function generateInvoicePDF(data: InvoiceData): jsPDF {
   // Title
   doc.setFontSize(20);
   doc.setFont('Helvetica', 'bold');
-  doc.text('🌾 KISSAN B2B CONNECT', pageWidth / 2, y, { align: 'center' });
+  doc.text('🌾 VEEGIE', pageWidth / 2, y, { align: 'center' });
 
   y += 8;
   doc.setFontSize(10);
