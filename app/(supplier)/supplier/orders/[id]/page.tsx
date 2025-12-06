@@ -111,12 +111,15 @@ export default function SupplierOrderDetailPage() {
   const [updatingStatus, setUpdatingStatus] = useState(false);
 
   useEffect(() => {
-    if (params.id) {
+    if (params?.id) {
       fetchOrder();
     }
-  }, [params.id]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params?.id]);
 
   const fetchOrder = async () => {
+    if (!params?.id) return;
+
     try {
       setLoading(true);
       const res = await fetch(`/api/supplier/orders/${params.id}`);

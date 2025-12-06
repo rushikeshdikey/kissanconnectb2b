@@ -87,7 +87,7 @@ export default function OrderDetailPage() {
 
   // Real-time WebSocket connection for delivery updates
   const { isConnected, lastUpdate } = useDeliverySocket({
-    orderId: params.id as string,
+    orderId: (params?.id as string) || "",
     onDeliveryUpdate: (update) => {
       console.log("Real-time delivery update received:", update);
       // Update order state with new delivery data
@@ -121,10 +121,15 @@ export default function OrderDetailPage() {
   });
 
   useEffect(() => {
-    fetchOrder();
-  }, [params.id]);
+    if (params?.id) {
+      fetchOrder();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params?.id]);
 
   const fetchOrder = async () => {
+    if (!params?.id) return;
+
     try {
       setLoading(true);
       const res = await fetch(`/api/orders/${params.id}`);
