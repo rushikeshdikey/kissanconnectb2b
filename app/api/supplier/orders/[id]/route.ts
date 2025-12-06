@@ -91,11 +91,18 @@ export async function GET(
         user: order.Vendor.User,
       },
       items: order.OrderItem.map((item) => ({
-        ...item,
-        name: item.Product.name,
-        nameHindi: item.Product.nameHindi,
-        unit: item.Product.unit,
+        id: item.id,
+        productId: item.productId,
+        quantity: item.quantity,
+        pricePerUnit: item.pricePerUnit,
         totalPrice: item.total,
+        product: {
+          id: item.Product.id,
+          name: item.Product.name,
+          nameHindi: item.Product.nameHindi,
+          unit: item.Product.unit,
+          image: item.Product.image,
+        },
       })),
     };
 
@@ -242,11 +249,18 @@ export async function PATCH(
         user: updatedOrder.Vendor.User,
       },
       items: updatedOrder.OrderItem.map((item) => ({
-        ...item,
-        name: item.Product.name,
-        nameHindi: item.Product.nameHindi,
-        unit: item.Product.unit,
+        id: item.id,
+        productId: item.productId,
+        quantity: item.quantity,
+        pricePerUnit: item.pricePerUnit,
         totalPrice: item.total,
+        product: {
+          id: item.Product.id,
+          name: item.Product.name,
+          nameHindi: item.Product.nameHindi,
+          unit: item.Product.unit,
+          image: item.Product.image,
+        },
       })),
     };
 

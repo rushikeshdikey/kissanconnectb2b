@@ -113,7 +113,7 @@ export async function POST(req: NextRequest) {
       addressJson = { full: deliveryAddress };
     }
 
-    // Create order with items in a transaction
+    // Create order with items in a transaction with extended timeout
     const order = await prisma.$transaction(async (tx) => {
       // Create the order
       const newOrder = await tx.order.create({
@@ -190,6 +190,9 @@ export async function POST(req: NextRequest) {
       }
 
       return newOrder;
+    }, {
+      maxWait: 10000, // 10 seconds max wait
+      timeout: 20000, // 20 seconds timeout
     });
 
     console.log("Order created successfully:", order.id);
