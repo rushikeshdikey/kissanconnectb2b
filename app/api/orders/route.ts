@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { sendNotification, NotificationTemplates } from "@/lib/notification-service";
+import { validateOrderPlacement } from "@/lib/validation";
 
 export async function POST(req: NextRequest) {
   try {
@@ -80,6 +81,34 @@ export async function POST(req: NextRequest) {
 
     const supplierId = supplierIds[0];
     const orderItems = itemsBySupplier[supplierId];
+
+    // CRITICAL VALIDATION: Validate order placement with comprehensive checks
+    const validation = await validateOrderPlacement({
+      vendorId: vendor.id,
+      supplierId: supplierId,
+      items: orderItems.map((item: any) => ({
+        productId: item.productId,
+        quantity: item.quantity,
+      })),
+      deliveryAddress,
+      contactPhone,
+    });
+
+    if (!validation.isValid) {
+      console.error("Order validation failed:", validation.errors);
+      return NextResponse.json(
+        {
+          error: "Order validation failed",
+          details: validation.errors,
+        },
+        { status: 400 }
+      );
+    }
+
+    // Log warnings if any
+    if (validation.warnings && validation.warnings.length > 0) {
+      console.warn("Order warnings:", validation.warnings);
+    }
 
     // Calculate totals
     const subtotal = orderItems.reduce(

@@ -267,6 +267,11 @@ model Supplier {
   fssaiNumber       String?
   mandiId           String?
   address           Json
+  latitude          Float?
+  longitude         Float?
+  city              String?
+  state             String?
+  pincode           String?
   deliveryRadius    Int                @default(10)
   minOrderValue     Int                @default(500)
   isVerified        Boolean            @default(false)
@@ -278,10 +283,13 @@ model Supplier {
   Mandi             Mandi?             @relation(fields: [mandiId], references: [id])
   User              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   SupplierAnalytics SupplierAnalytics?
+  ServiceableAreas  ServiceableArea[]
 
   @@index([isActive])
   @@index([mandiId])
   @@index([type])
+  @@index([city])
+  @@index([pincode])
 }
 
 model SupplierAnalytics {
@@ -326,6 +334,11 @@ model Vendor {
   businessType    BusinessType
   gstNumber       String?
   address         Json
+  latitude        Float?
+  longitude       Float?
+  city            String?
+  state           String?
+  pincode         String?
   creditLimit     Int              @default(0)
   creditUsed      Int              @default(0)
   creditDays      Int              @default(7)
@@ -343,6 +356,8 @@ model Vendor {
 
   @@index([businessType])
   @@index([isActive])
+  @@index([city])
+  @@index([pincode])
 }
 
 model VendorAnalytics {
@@ -401,6 +416,22 @@ model PriceAlert {
   @@unique([vendorId, productId])
   @@index([productId, isActive])
   @@index([vendorId])
+}
+
+model ServiceableArea {
+  id          String   @id @default(cuid())
+  supplierId  String
+  city        String
+  pincode     String
+  area        String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  Supplier    Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+
+  @@unique([supplierId, pincode])
+  @@index([supplierId, city])
+  @@index([pincode])
 }
 
 enum ActivityType {
