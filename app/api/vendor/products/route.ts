@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { getSuppliersForLocation, extractCity, extractPincode } from "@/lib/geolocation";
+import { getDailyProductPrice } from "@/lib/pricing";
 
 // Mark this route as dynamic to prevent static rendering
 export const dynamic = 'force-dynamic';
@@ -155,12 +156,49 @@ export async function GET(req: NextRequest) {
 
     console.log(`Returning ${products.length} products for vendor`);
 
+    // Enrich products with daily price information (indicative pricing with variance)
+    const enrichedProducts = await Promise.all(
+      products.map(async (product) => {
+        try {
+          const priceInfo = await getDailyProductPrice(product.id);
+          return {
+            ...product,
+            category: product.Category,
+            supplier: product.Supplier,
+            // Add indicative pricing information
+            indicativePrice: priceInfo.displayPrice,
+            priceVariance: {
+              min: priceInfo.varianceMin,
+              max: priceInfo.varianceMax,
+            },
+            priceRange: {
+              min: priceInfo.priceRange.min,
+              max: priceInfo.priceRange.max,
+            },
+          };
+        } catch (error) {
+          console.error(`Error fetching price for product ${product.id}:`, error);
+          // Fallback to base price if daily price fetch fails
+          return {
+            ...product,
+            category: product.Category,
+            supplier: product.Supplier,
+            indicativePrice: product.basePrice,
+            priceVariance: {
+              min: -400, // Default ±₹4
+              max: 400,
+            },
+            priceRange: {
+              min: product.basePrice - 400,
+              max: product.basePrice + 400,
+            },
+          };
+        }
+      })
+    );
+
     return NextResponse.json({
-      products: products.map(product => ({
-        ...product,
-        category: product.Category,
-        supplier: product.Supplier,
-      })),
+      products: enrichedProducts,
       serviceableSuppliers: serviceableSupplierIds.length,
       currentLocation: {
         city: locationCity,

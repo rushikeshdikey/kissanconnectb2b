@@ -4,6 +4,11 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { sendNotification, NotificationTemplates } from "@/lib/notification-service";
 import { validateOrderPlacement } from "@/lib/validation";
+import {
+  calculateIndicativePrices,
+  calculateDeliveryFee,
+  validateCreditOrder,
+} from "@/lib/pricing";
 
 export async function POST(req: NextRequest) {
   try {
@@ -110,15 +115,48 @@ export async function POST(req: NextRequest) {
       console.warn("Order warnings:", validation.warnings);
     }
 
-    // Calculate totals
-    const subtotal = orderItems.reduce(
-      (sum: number, item: any) => sum + item.pricePerUnit * item.quantity,
-      0
+    // NEW: Calculate indicative pricing with subscription-based delivery fee
+    const pricingResult = await calculateIndicativePrices(
+      orderItems.map((item: any) => ({
+        productId: item.productId,
+        quantity: item.quantity,
+      })),
+      vendor.id
     );
-    const deliveryFee = 0; // Free delivery as per requirements
+
+    console.log("Indicative pricing calculated:", {
+      subtotal: pricingResult.indicativeSubtotal,
+      deliveryFee: pricingResult.deliveryFee,
+      total: pricingResult.indicativeTotal,
+    });
+
+    // NEW: If payment method is CREDIT, validate credit limits
+    if (paymentMethod === "CREDIT") {
+      const creditValidation = await validateCreditOrder(
+        vendor.id,
+        pricingResult.indicativeTotal
+      );
+
+      if (!creditValidation.isValid) {
+        console.error("Credit validation failed:", creditValidation.reason);
+        return NextResponse.json(
+          {
+            error: "Credit validation failed",
+            details: [creditValidation.reason || "Credit not available"],
+          },
+          { status: 400 }
+        );
+      }
+
+      console.log("Credit validation passed. Available credit:", creditValidation.availableCredit);
+    }
+
+    // Backward compatibility: keep old fields for existing code
+    const subtotal = pricingResult.indicativeSubtotal;
+    const deliveryFee = pricingResult.deliveryFee;
     const tax = 0; // No tax for now
     const discount = 0;
-    const total = subtotal + deliveryFee + tax - discount;
+    const total = pricingResult.indicativeTotal;
 
     // Generate order number
     const today = new Date();
@@ -144,32 +182,50 @@ export async function POST(req: NextRequest) {
 
     // Create order with items in a transaction with extended timeout
     const order = await prisma.$transaction(async (tx) => {
-      // Create the order
+      // Create the order with NEW indicative pricing fields
       const newOrder = await tx.order.create({
         data: {
           orderNumber,
           vendorId: vendor.id,
           supplierId,
           status: "PENDING",
+
+          // Backward compatibility fields
           subtotal,
           deliveryFee,
           tax,
           discount,
           total,
+
+          // NEW: Indicative pricing fields
+          priceStatus: "PENDING",
+          indicativeSubtotal: pricingResult.indicativeSubtotal,
+          indicativeTotal: pricingResult.indicativeTotal,
+          deliveryFeeApplied: pricingResult.deliveryFee,
+
           deliveryAddress: addressJson,
           deliverySlot,
           deliveryNotes: deliveryNotes || null,
-          paymentMethod: paymentMethod || "COD",
+          paymentMethod: paymentMethod || "CREDIT",
           paymentStatus: "PENDING",
           OrderItem: {
-            create: orderItems.map((item: any) => ({
-              productId: item.productId,
-              quantity: item.quantity,
-              unit: item.unit,
-              pricePerUnit: item.pricePerUnit,
-              discount: 0,
-              total: item.pricePerUnit * item.quantity,
-            })),
+            create: orderItems.map((item: any, index: number) => {
+              const pricedItem = pricingResult.items[index];
+              return {
+                productId: item.productId,
+                quantity: item.quantity,
+                unit: item.unit,
+
+                // Backward compatibility
+                pricePerUnit: pricedItem.indicativePricePerUnit,
+                discount: 0,
+                total: pricedItem.indicativeSubtotal,
+
+                // NEW: Indicative pricing
+                indicativePricePerUnit: pricedItem.indicativePricePerUnit,
+                indicativeSubtotal: pricedItem.indicativeSubtotal,
+              };
+            }),
           },
         },
         include: {

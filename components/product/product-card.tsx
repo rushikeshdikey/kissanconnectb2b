@@ -5,14 +5,30 @@ import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ShoppingCart, MapPin, Heart } from "lucide-react";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { ShoppingCart, MapPin, Heart, Info } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 import { ProductWithRelations } from "@/lib/types";
 import { useCart } from "@/lib/cart-context";
 import { useFavorites } from "@/lib/favorites-context";
 
 interface ProductCardProps {
-  product: ProductWithRelations;
+  product: ProductWithRelations & {
+    indicativePrice?: number;
+    priceVariance?: {
+      min: number;
+      max: number;
+    };
+    priceRange?: {
+      min: number;
+      max: number;
+    };
+  };
 }
 
 export function ProductCard({ product }: ProductCardProps) {
@@ -28,6 +44,15 @@ export function ProductCard({ product }: ProductCardProps) {
     e.stopPropagation();
     toggleFavorite(product.id);
   };
+
+  // Use indicative price if available, otherwise fall back to base price
+  const displayPrice = product.indicativePrice || product.basePrice;
+  const hasVariance = product.priceVariance && (product.priceVariance.min !== 0 || product.priceVariance.max !== 0);
+
+  // Format variance for display (convert paise to rupees)
+  const varianceText = hasVariance
+    ? `±₹${Math.abs(product.priceVariance!.max) / 100}`
+    : null;
 
   return (
     <Card className="overflow-hidden hover:shadow-lg transition-shadow">
@@ -69,11 +94,39 @@ export function ProductCard({ product }: ProductCardProps) {
           </div>
         </Link>
 
-        <div className="flex items-baseline gap-2">
+        <div className="flex items-baseline gap-2 flex-wrap">
           <span className="text-2xl font-bold text-green-700">
-            {formatPrice(product.basePrice)}
+            {formatPrice(displayPrice)}
           </span>
           <span className="text-sm text-gray-500">/ {product.unit.toLowerCase()}</span>
+
+          {/* Variance Badge with Tooltip */}
+          {hasVariance && varianceText && (
+            <TooltipProvider delayDuration={200}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Badge
+                    variant="outline"
+                    className="text-xs bg-amber-50 text-amber-700 border-amber-200 cursor-help"
+                  >
+                    {varianceText}
+                    <Info className="h-3 w-3 ml-1" />
+                  </Badge>
+                </TooltipTrigger>
+                <TooltipContent className="max-w-xs">
+                  <p className="text-sm">
+                    <strong>Indicative Price</strong>
+                  </p>
+                  <p className="text-xs mt-1">
+                    Final price confirmed before dispatch (may vary slightly based on market rates)
+                  </p>
+                  <p className="text-xs mt-1 text-gray-500">
+                    Range: {formatPrice(product.priceRange!.min)} - {formatPrice(product.priceRange!.max)}
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          )}
         </div>
 
         {product.origin && (
