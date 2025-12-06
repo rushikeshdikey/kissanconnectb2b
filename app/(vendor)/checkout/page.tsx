@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/lib/cart-context";
@@ -40,7 +40,7 @@ export default function CheckoutPage() {
 
   const [formData, setFormData] = useState({
     deliveryAddress: "",
-    deliveryCity: "Nagpur",
+    deliveryCity: "",
     deliveryState: "Maharashtra",
     deliveryPincode: "",
     contactPhone: "",
@@ -48,6 +48,24 @@ export default function CheckoutPage() {
     deliverySlot: "5-8 AM",
     paymentMethod: "CREDIT",
   });
+
+  // Load selected location from localStorage on mount
+  useEffect(() => {
+    const savedLocation = localStorage.getItem("vendorDeliveryLocation");
+    if (savedLocation) {
+      try {
+        const location = JSON.parse(savedLocation);
+        setFormData(prev => ({
+          ...prev,
+          deliveryCity: location.city || "",
+          deliveryState: location.state || "Maharashtra",
+          deliveryPincode: location.pincode || "",
+        }));
+      } catch (e) {
+        console.error("Failed to parse saved location:", e);
+      }
+    }
+  }, []);
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -94,6 +112,21 @@ export default function CheckoutPage() {
       errors.contactPhone = "Contact phone is required";
     } else if (!/^[0-9]{10}$/.test(formData.contactPhone)) {
       errors.contactPhone = "Please enter a valid 10-digit phone number";
+    }
+
+    // Validate delivery location matches products
+    if (items.length > 0 && formData.deliveryCity) {
+      const selectedLocation = localStorage.getItem("vendorDeliveryLocation");
+      if (selectedLocation) {
+        try {
+          const location = JSON.parse(selectedLocation);
+          if (location.city && formData.deliveryCity.toLowerCase() !== location.city.toLowerCase()) {
+            errors.deliveryCity = `Please change your delivery location to ${formData.deliveryCity} in the header, or deliver to ${location.city}`;
+          }
+        } catch (e) {
+          console.error("Failed to parse location:", e);
+        }
+      }
     }
 
     setValidationErrors(errors);
