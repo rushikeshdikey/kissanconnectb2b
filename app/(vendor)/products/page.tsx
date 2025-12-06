@@ -71,6 +71,28 @@ export default function ProductsPage() {
     fetchProducts();
   }, [selectedCategory, searchParams]);
 
+  // Listen for location changes in localStorage
+  useEffect(() => {
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === "vendorDeliveryLocation") {
+        fetchProducts(); // Reload products when location changes
+      }
+    };
+
+    // Listen for custom event dispatched by LocationSelector
+    const handleLocationChange = () => {
+      fetchProducts();
+    };
+
+    window.addEventListener("storage", handleStorageChange);
+    window.addEventListener("locationChanged", handleLocationChange);
+
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener("locationChanged", handleLocationChange);
+    };
+  }, []);
+
   useEffect(() => {
     applyFiltersAndSort();
   }, [products, sortBy, selectedGrades, minPrice, maxPrice, inStockOnly]);
@@ -95,7 +117,21 @@ export default function ProductsPage() {
       if (search) params.set("search", search);
       if (category && category !== "all") params.set("category", category);
 
-      const res = await fetch(`/api/products?${params.toString()}`);
+      // Get location from localStorage
+      const savedLocation = localStorage.getItem("vendorDeliveryLocation");
+      if (savedLocation) {
+        try {
+          const location = JSON.parse(savedLocation);
+          if (location.city) params.set("city", location.city);
+          if (location.pincode) params.set("pincode", location.pincode);
+          if (location.latitude) params.set("latitude", location.latitude.toString());
+          if (location.longitude) params.set("longitude", location.longitude.toString());
+        } catch (e) {
+          console.error("Failed to parse location:", e);
+        }
+      }
+
+      const res = await fetch(`/api/vendor/products?${params.toString()}`);
       const data = await res.json();
       setProducts(data.products || []);
     } catch (error) {

@@ -11,6 +11,7 @@ import { CartProvider, useCart } from "@/lib/cart-context";
 import { FavoriteProvider } from "@/lib/favorites-context";
 import { VendorBottomNav } from "@/components/layout/vendor-nav";
 import { Badge } from "@/components/ui/badge";
+import { LocationSelector } from "@/components/location-selector";
 
 function TopNavigation({ userName }: { userName: string }) {
   const { getTotalItems } = useCart();
@@ -25,6 +26,9 @@ function TopNavigation({ userName }: { userName: string }) {
           </Link>
 
           <div className="flex items-center gap-4">
+            {/* Location Selector */}
+            <LocationSelector showInHeader={true} />
+
             {/* Desktop Navigation Links */}
             <div className="hidden md:flex items-center gap-2">
               <Link href="/favorites">

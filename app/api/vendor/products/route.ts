@@ -33,30 +33,44 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    console.log("Fetching products for vendor:", {
+    // Get location parameters from query string (user-selected location)
+    const searchParams = req.nextUrl.searchParams;
+    const selectedCity = searchParams.get("city");
+    const selectedPincode = searchParams.get("pincode");
+    const selectedLatitude = searchParams.get("latitude");
+    const selectedLongitude = searchParams.get("longitude");
+
+    // Use selected location if available, otherwise fall back to vendor profile location
+    const locationCity = selectedCity || vendor.city;
+    const locationPincode = selectedPincode || vendor.pincode;
+    const locationLatitude = selectedLatitude ? parseFloat(selectedLatitude) : vendor.latitude;
+    const locationLongitude = selectedLongitude ? parseFloat(selectedLongitude) : vendor.longitude;
+
+    console.log("Fetching products for location:", {
       vendorId: vendor.id,
-      city: vendor.city,
-      pincode: vendor.pincode,
+      city: locationCity,
+      pincode: locationPincode,
+      source: selectedCity ? "user-selected" : "vendor-profile",
     });
 
-    // Get suppliers that can deliver to this vendor's location
+    // Get suppliers that can deliver to this location
     let serviceableSupplierIds: string[] = [];
 
-    if (vendor.city || vendor.pincode) {
+    if (locationCity || locationPincode) {
       serviceableSupplierIds = await getSuppliersForLocation(
-        vendor.latitude,
-        vendor.longitude,
-        vendor.city,
-        vendor.pincode
+        locationLatitude,
+        locationLongitude,
+        locationCity,
+        locationPincode
       );
 
       console.log(
-        `Found ${serviceableSupplierIds.length} serviceable suppliers for vendor location`
+        `Found ${serviceableSupplierIds.length} serviceable suppliers for location: ${locationCity}`
       );
     } else {
-      console.warn("Vendor has no location data - showing all products");
+      console.warn("No location data - showing all products");
 
-      // Fallback: show all active suppliers if vendor has no location
+      // Fallback: show all active suppliers if no location
       const allSuppliers = await prisma.supplier.findMany({
         where: { isActive: true, isVerified: true },
         select: { id: true },
@@ -149,6 +163,11 @@ export async function GET(req: NextRequest) {
         supplier: product.Supplier,
       })),
       serviceableSuppliers: serviceableSupplierIds.length,
+      currentLocation: {
+        city: locationCity,
+        pincode: locationPincode,
+        isUserSelected: !!selectedCity,
+      },
       vendorLocation: {
         city: vendor.city,
         pincode: vendor.pincode,
