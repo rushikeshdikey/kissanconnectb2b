@@ -87,8 +87,7 @@ export async function GET(req: NextRequest) {
       });
     }
 
-    // Get URL parameters for filtering
-    const searchParams = req.nextUrl.searchParams;
+    // Get additional URL parameters for filtering (reusing searchParams from above)
     const categoryId = searchParams.get("categoryId");
     const search = searchParams.get("search");
     const minPrice = searchParams.get("minPrice");
