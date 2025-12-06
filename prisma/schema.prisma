@@ -115,11 +115,26 @@ model Order {
   orderNumber       String        @unique
   vendorId          String
   supplierId        String
+
+  // Existing pricing (kept for backward compatibility)
   subtotal          Int
   deliveryFee       Int           @default(0)
   discount          Int           @default(0)
   tax               Int           @default(0)
   total             Int
+
+  // NEW: Indicative pricing (set at order creation)
+  priceStatus           PriceStatus @default(PENDING)
+  indicativeSubtotal    Int?        // in paise
+  indicativeTotal       Int?        // in paise
+
+  // NEW: Final pricing (set after price finalization at 3:30 AM)
+  finalSubtotal         Int?        // in paise
+  finalTotal            Int?        // in paise
+
+  // NEW: Delivery fee from subscription plan
+  deliveryFeeApplied    Int         @default(0) // in paise
+
   deliveryAddress   Json
   deliverySlot      DateTime
   deliveryNotes     String?
@@ -141,6 +156,10 @@ model Order {
   estimatedDeliveryTime DateTime?
   actualDeliveryTime DateTime?
   trackingNotes     String?
+
+  // NEW: Pricing finalization timestamp
+  pricingFinalizedAt    DateTime?
+
   rating            Int?
   feedback          String?
   hasIssue          Boolean       @default(false)
@@ -157,6 +176,8 @@ model Order {
   @@index([status])
   @@index([supplierId])
   @@index([vendorId])
+  @@index([priceStatus])
+  @@index([pricingFinalizedAt])
 }
 
 model OrderItem {
@@ -165,9 +186,23 @@ model OrderItem {
   productId    String
   quantity     Int
   unit         Unit
+
+  // Existing pricing (kept for backward compatibility)
   pricePerUnit Int
   discount     Int     @default(0)
   total        Int
+
+  // NEW: Indicative pricing (from Product.basePrice or DailyProductPrice)
+  indicativePricePerUnit Int?     // in paise
+  indicativeSubtotal     Int?     // in paise
+
+  // NEW: Final pricing (after mandi rates)
+  finalPricePerUnit      Int?     // in paise
+  finalSubtotal          Int?     // in paise
+
+  // NEW: Variance tracking
+  varianceApplied        Int?     // actual variance in paise (can be negative)
+
   hasIssue     Boolean @default(false)
   issueType    String?
   Order        Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
@@ -207,6 +242,7 @@ model Product {
   ProductAnalytics ProductAnalytics?
   PriceHistory     PriceHistory[]
   PriceAlert       PriceAlert[]
+  DailyPrices      DailyProductPrice[] // NEW: Daily pricing relation
 
   @@index([categoryId])
   @@index([isActive])
@@ -339,25 +375,44 @@ model Vendor {
   city            String?
   state           String?
   pincode         String?
+
+  // Existing credit fields (keeping for backward compatibility)
   creditLimit     Int              @default(0)
   creditUsed      Int              @default(0)
   creditDays      Int              @default(7)
   creditScore     Int              @default(50)
+
+  // NEW: Subscription fields
+  subscriptionPlanId    String?
+  subscriptionValidTill DateTime?
+  subscriptionStartedAt DateTime?
+
+  // NEW: Enhanced credit fields for new model
+  hasCredit             Boolean  @default(false)
+  creditOutstanding     Int      @default(0) // in paise
+  creditSuspended       Boolean  @default(false)
+  creditApprovedAt      DateTime?
+  creditTerms           String?  // NET_7, NET_15, etc.
+
   isVerified      Boolean          @default(false)
   isActive        Boolean          @default(true)
   language        String           @default("hi")
   createdAt       DateTime         @default(now())
-  updatedAt         DateTime      @updatedAt
+  updatedAt       DateTime         @updatedAt
+
   Favorite        Favorite[]
   Order           Order[]
   User            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   VendorAnalytics VendorAnalytics?
   PriceAlert      PriceAlert[]
+  SubscriptionPlan SubscriptionPlan? @relation(fields: [subscriptionPlanId], references: [id])
 
   @@index([businessType])
   @@index([isActive])
   @@index([city])
   @@index([pincode])
+  @@index([subscriptionPlanId])
+  @@index([hasCredit])
 }
 
 model VendorAnalytics {
@@ -514,4 +569,63 @@ enum UserRole {
   VENDOR
   SUPPLIER
   ADMIN
+}
+
+// ============================================
+// NEW: SUBSCRIPTION PLANS
+// ============================================
+
+model SubscriptionPlan {
+  id              String   @id @default(cuid())
+  name            String   @unique
+  code            String   @unique // FREE, STANDARD, PRO, BUSINESS
+  monthlyPrice    Int      // in paise
+  deliveryFee     Int      // in paise per delivery
+  isPriority      Boolean  @default(false)
+  isDefault       Boolean  @default(false)
+  description     String?
+  features        String[] // list of features
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  Vendors         Vendor[]
+
+  @@index([code])
+  @@index([isDefault])
+}
+
+// ============================================
+// NEW: DAILY PRODUCT PRICING (MANDI RATES)
+// ============================================
+
+model DailyProductPrice {
+  id          String   @id @default(cuid())
+  productId   String
+  date        DateTime @db.Date
+
+  basePrice   Int      // in paise
+  varianceMin Int      // in paise (negative allowed)
+  varianceMax Int      // in paise
+
+  marketCondition String? // HIGH_DEMAND, NORMAL, SURPLUS
+  notes           String?
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  Product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, date])
+  @@index([date])
+  @@index([productId, date])
+}
+
+// ============================================
+// NEW: PRICE STATUS ENUM
+// ============================================
+
+enum PriceStatus {
+  PENDING      // Only indicative prices set
+  FINALIZED    // Final prices applied after mandi rates
+  LOCKED       // Cannot be changed
 }
