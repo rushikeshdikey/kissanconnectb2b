@@ -21,6 +21,7 @@ import {
   CheckCircle2,
   ShoppingBag,
   Clock,
+  AlertCircle,
 } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 import toast from "react-hot-toast";
@@ -34,6 +35,8 @@ export default function CheckoutPage() {
   const { items, getTotalPrice, getTotalItems, clearCart } = useCart();
   const [loading, setLoading] = useState(false);
   const [currentStep, setCurrentStep] = useState<CheckoutStep>("delivery");
+  const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
+  const [serverErrors, setServerErrors] = useState<string[]>([]);
 
   const [formData, setFormData] = useState({
     deliveryAddress: "",
@@ -49,31 +52,54 @@ export default function CheckoutPage() {
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
+    const { name, value } = e.target;
+
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value,
+      [name]: value,
     });
+
+    // Clear validation error for this field when user starts typing
+    if (validationErrors[name]) {
+      setValidationErrors({
+        ...validationErrors,
+        [name]: "",
+      });
+    }
   };
 
   const validateDeliveryInfo = () => {
-    if (
-      !formData.deliveryAddress ||
-      !formData.deliveryCity ||
-      !formData.deliveryState ||
-      !formData.deliveryPincode ||
-      !formData.contactPhone
-    ) {
-      toast.error("Please fill in all required delivery fields");
-      return false;
+    const errors: Record<string, string> = {};
+
+    // Validate required fields
+    if (!formData.deliveryAddress || formData.deliveryAddress.trim().length < 10) {
+      errors.deliveryAddress = "Please enter a complete street address (at least 10 characters)";
     }
 
-    if (!/^[0-9]{6}$/.test(formData.deliveryPincode)) {
-      toast.error("Please enter a valid 6-digit pincode");
-      return false;
+    if (!formData.deliveryCity || formData.deliveryCity.trim().length < 2) {
+      errors.deliveryCity = "City is required";
     }
 
-    if (!/^[0-9]{10}$/.test(formData.contactPhone)) {
-      toast.error("Please enter a valid 10-digit phone number");
+    if (!formData.deliveryState || formData.deliveryState.trim().length < 2) {
+      errors.deliveryState = "State is required";
+    }
+
+    if (!formData.deliveryPincode) {
+      errors.deliveryPincode = "Pincode is required";
+    } else if (!/^[0-9]{6}$/.test(formData.deliveryPincode)) {
+      errors.deliveryPincode = "Please enter a valid 6-digit pincode";
+    }
+
+    if (!formData.contactPhone) {
+      errors.contactPhone = "Contact phone is required";
+    } else if (!/^[0-9]{10}$/.test(formData.contactPhone)) {
+      errors.contactPhone = "Please enter a valid 10-digit phone number";
+    }
+
+    setValidationErrors(errors);
+
+    if (Object.keys(errors).length > 0) {
+      toast.error("Please fix the errors in the form");
       return false;
     }
 
@@ -106,6 +132,7 @@ export default function CheckoutPage() {
 
     try {
       setLoading(true);
+      setServerErrors([]); // Clear previous errors
 
       const orderData = {
         items: items.map((item) => ({
@@ -113,7 +140,13 @@ export default function CheckoutPage() {
           quantity: item.quantity,
           pricePerUnit: item.product.basePrice,
         })),
-        deliveryAddress: `${formData.deliveryAddress}, ${formData.deliveryCity}, ${formData.deliveryState} - ${formData.deliveryPincode}`,
+        deliveryAddress: {
+          street: formData.deliveryAddress,
+          city: formData.deliveryCity,
+          state: formData.deliveryState,
+          pincode: formData.deliveryPincode,
+          full: `${formData.deliveryAddress}, ${formData.deliveryCity}, ${formData.deliveryState} - ${formData.deliveryPincode}`,
+        },
         contactPhone: formData.contactPhone,
         deliveryNotes: formData.deliveryNotes,
         deliverySlot: formData.deliverySlot,
@@ -129,7 +162,37 @@ export default function CheckoutPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.error || "Failed to create order");
+        // Handle validation errors from server
+        if (data.details && Array.isArray(data.details)) {
+          setServerErrors(data.details);
+
+          // Try to map errors to specific fields
+          const fieldErrors: Record<string, string> = {};
+
+          data.details.forEach((error: string) => {
+            const lowerError = error.toLowerCase();
+
+            if (lowerError.includes("pincode") || lowerError.includes("pin code")) {
+              fieldErrors.deliveryPincode = error;
+            } else if (lowerError.includes("city")) {
+              fieldErrors.deliveryCity = error;
+            } else if (lowerError.includes("address") || lowerError.includes("location") || lowerError.includes("deliver")) {
+              fieldErrors.deliveryAddress = error;
+            } else if (lowerError.includes("phone")) {
+              fieldErrors.contactPhone = error;
+            }
+          });
+
+          if (Object.keys(fieldErrors).length > 0) {
+            setValidationErrors(fieldErrors);
+            setCurrentStep("delivery"); // Go back to delivery step
+          }
+
+          toast.error(data.details[0] || data.error);
+        } else {
+          throw new Error(data.error || "Failed to create order");
+        }
+        return;
       }
 
       toast.success("Order placed successfully!");
@@ -269,7 +332,14 @@ export default function CheckoutPage() {
                       placeholder="Enter your complete address"
                       required
                       rows={3}
+                      className={validationErrors.deliveryAddress ? "border-red-500" : ""}
                     />
+                    {validationErrors.deliveryAddress && (
+                      <div className="flex items-center gap-2 mt-1 text-sm text-red-600">
+                        <AlertCircle className="h-4 w-4" />
+                        <span>{validationErrors.deliveryAddress}</span>
+                      </div>
+                    )}
                   </div>
 
                   <div className="grid sm:grid-cols-2 gap-4">
@@ -282,7 +352,14 @@ export default function CheckoutPage() {
                         onChange={handleInputChange}
                         placeholder="City"
                         required
+                        className={validationErrors.deliveryCity ? "border-red-500" : ""}
                       />
+                      {validationErrors.deliveryCity && (
+                        <div className="flex items-center gap-2 mt-1 text-sm text-red-600">
+                          <AlertCircle className="h-4 w-4" />
+                          <span>{validationErrors.deliveryCity}</span>
+                        </div>
+                      )}
                     </div>
 
                     <div>
@@ -294,7 +371,14 @@ export default function CheckoutPage() {
                         onChange={handleInputChange}
                         placeholder="State"
                         required
+                        className={validationErrors.deliveryState ? "border-red-500" : ""}
                       />
+                      {validationErrors.deliveryState && (
+                        <div className="flex items-center gap-2 mt-1 text-sm text-red-600">
+                          <AlertCircle className="h-4 w-4" />
+                          <span>{validationErrors.deliveryState}</span>
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -310,7 +394,14 @@ export default function CheckoutPage() {
                         required
                         pattern="[0-9]{6}"
                         maxLength={6}
+                        className={validationErrors.deliveryPincode ? "border-red-500" : ""}
                       />
+                      {validationErrors.deliveryPincode && (
+                        <div className="flex items-center gap-2 mt-1 text-sm text-red-600">
+                          <AlertCircle className="h-4 w-4" />
+                          <span>{validationErrors.deliveryPincode}</span>
+                        </div>
+                      )}
                     </div>
 
                     <div>
@@ -324,7 +415,14 @@ export default function CheckoutPage() {
                         required
                         pattern="[0-9]{10}"
                         maxLength={10}
+                        className={validationErrors.contactPhone ? "border-red-500" : ""}
                       />
+                      {validationErrors.contactPhone && (
+                        <div className="flex items-center gap-2 mt-1 text-sm text-red-600">
+                          <AlertCircle className="h-4 w-4" />
+                          <span>{validationErrors.contactPhone}</span>
+                        </div>
+                      )}
                     </div>
                   </div>
 

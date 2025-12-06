@@ -4,6 +4,9 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { getSuppliersForLocation, extractCity, extractPincode } from "@/lib/geolocation";
 
+// Mark this route as dynamic to prevent static rendering
+export const dynamic = 'force-dynamic';
+
 /**
  * GET /api/vendor/products
  *
