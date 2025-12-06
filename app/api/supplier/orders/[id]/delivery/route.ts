@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { sendNotification, NotificationTemplates } from "@/lib/notification-service";
+import { emitDeliveryUpdate } from "@/lib/websocket/socket";
 
 export async function PATCH(
   req: NextRequest,
@@ -189,6 +190,26 @@ export async function PATCH(
         });
       }
     }
+
+    // Emit WebSocket event for real-time delivery update
+    emitDeliveryUpdate({
+      orderId: updatedOrder.id,
+      vendorId: updatedOrder.vendorId,
+      supplierId: updatedOrder.supplierId,
+      status: updatedOrder.status,
+      timestamp: now,
+      deliveryData: {
+        deliveryPersonName: updatedOrder.deliveryPersonName,
+        deliveryPersonPhone: updatedOrder.deliveryPersonPhone,
+        vehicleNumber: updatedOrder.vehicleNumber,
+        estimatedDeliveryTime: updatedOrder.estimatedDeliveryTime,
+        trackingNotes: updatedOrder.trackingNotes,
+        confirmedAt: updatedOrder.confirmedAt,
+        packedAt: updatedOrder.packedAt,
+        dispatchedAt: updatedOrder.dispatchedAt,
+        deliveredAt: updatedOrder.deliveredAt,
+      },
+    });
 
     // Format response
     const formattedOrder = {

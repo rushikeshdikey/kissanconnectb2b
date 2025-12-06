@@ -22,6 +22,7 @@ import { formatPrice } from "@/lib/utils";
 import toast from "react-hot-toast";
 import { downloadInvoice, printInvoice } from "@/lib/invoice-generator";
 import { DeliveryTracker } from "@/components/delivery-tracker";
+import { useDeliverySocket } from "@/hooks/use-delivery-socket";
 
 interface OrderItem {
   id: string;
@@ -83,6 +84,41 @@ export default function OrderDetailPage() {
   const router = useRouter();
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
+
+  // Real-time WebSocket connection for delivery updates
+  const { isConnected, lastUpdate } = useDeliverySocket({
+    orderId: params.id as string,
+    onDeliveryUpdate: (update) => {
+      console.log("Real-time delivery update received:", update);
+      // Update order state with new delivery data
+      if (order && update.orderId === order.id) {
+        setOrder({
+          ...order,
+          status: update.status,
+          deliveryPersonName: update.deliveryPersonName || order.deliveryPersonName,
+          deliveryPersonPhone: update.deliveryPersonPhone || order.deliveryPersonPhone,
+          vehicleNumber: update.vehicleNumber || order.vehicleNumber,
+          estimatedDeliveryTime: update.estimatedDeliveryTime
+            ? new Date(update.estimatedDeliveryTime).toISOString()
+            : order.estimatedDeliveryTime,
+          trackingNotes: update.trackingNotes || order.trackingNotes,
+          confirmedAt: update.confirmedAt
+            ? new Date(update.confirmedAt).toISOString()
+            : order.confirmedAt,
+          packedAt: update.packedAt
+            ? new Date(update.packedAt).toISOString()
+            : order.packedAt,
+          dispatchedAt: update.dispatchedAt
+            ? new Date(update.dispatchedAt).toISOString()
+            : order.dispatchedAt,
+          deliveredAt: update.deliveredAt
+            ? new Date(update.deliveredAt).toISOString()
+            : order.deliveredAt,
+        });
+        toast.success(`Order ${update.status.toLowerCase()} - Live update received!`);
+      }
+    },
+  });
 
   useEffect(() => {
     fetchOrder();

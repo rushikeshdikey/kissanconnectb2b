@@ -22,7 +22,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Truck, Package, CheckCircle, Clock, MapPin, Phone, User } from "lucide-react";
+import { Loader2, Truck, Package, CheckCircle, Clock, MapPin, Phone, User, Route, Navigation } from "lucide-react";
 import toast from "react-hot-toast";
 
 interface Order {
@@ -67,6 +67,9 @@ export default function DeliveryManagementPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [updating, setUpdating] = useState(false);
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [selectedOrders, setSelectedOrders] = useState<Set<string>>(new Set());
+  const [optimizing, setOptimizing] = useState(false);
+  const [optimizedRoute, setOptimizedRoute] = useState<any>(null);
 
   const [deliveryData, setDeliveryData] = useState({
     status: "",
