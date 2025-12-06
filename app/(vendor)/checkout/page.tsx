@@ -26,6 +26,7 @@ import {
 import { formatPrice } from "@/lib/utils";
 import toast from "react-hot-toast";
 import { Badge } from "@/components/ui/badge";
+import { validatePincodeForCity, getCityFromPincode, getPincodesForCity } from "@/lib/pincode-data";
 
 type CheckoutStep = "delivery" | "payment" | "review";
 
@@ -86,6 +87,27 @@ export default function CheckoutPage() {
     }
   };
 
+  // Real-time pincode validation when user finishes typing
+  const handlePincodeBlur = () => {
+    if (formData.deliveryPincode && formData.deliveryCity && /^[0-9]{6}$/.test(formData.deliveryPincode)) {
+      const isValid = validatePincodeForCity(formData.deliveryPincode, formData.deliveryCity);
+      if (!isValid) {
+        const actualCity = getCityFromPincode(formData.deliveryPincode);
+        if (actualCity) {
+          setValidationErrors(prev => ({
+            ...prev,
+            deliveryPincode: `This pincode belongs to ${actualCity}, not ${formData.deliveryCity}. Please enter a valid ${formData.deliveryCity} pincode.`,
+          }));
+        } else {
+          setValidationErrors(prev => ({
+            ...prev,
+            deliveryPincode: `This pincode is not recognized in our database. Please verify the pincode for ${formData.deliveryCity}.`,
+          }));
+        }
+      }
+    }
+  };
+
   const validateDeliveryInfo = () => {
     const errors: Record<string, string> = {};
 
@@ -106,6 +128,17 @@ export default function CheckoutPage() {
       errors.deliveryPincode = "Pincode is required";
     } else if (!/^[0-9]{6}$/.test(formData.deliveryPincode)) {
       errors.deliveryPincode = "Please enter a valid 6-digit pincode";
+    } else if (formData.deliveryCity) {
+      // CRITICAL: Validate pincode matches city
+      const isValid = validatePincodeForCity(formData.deliveryPincode, formData.deliveryCity);
+      if (!isValid) {
+        const actualCity = getCityFromPincode(formData.deliveryPincode);
+        if (actualCity) {
+          errors.deliveryPincode = `This pincode belongs to ${actualCity}, not ${formData.deliveryCity}. Please enter a valid ${formData.deliveryCity} pincode.`;
+        } else {
+          errors.deliveryPincode = `This pincode is not recognized in our database. Please verify the pincode for ${formData.deliveryCity}.`;
+        }
+      }
     }
 
     if (!formData.contactPhone) {
@@ -423,17 +456,31 @@ export default function CheckoutPage() {
                         name="deliveryPincode"
                         value={formData.deliveryPincode}
                         onChange={handleInputChange}
+                        onBlur={handlePincodeBlur}
                         placeholder="6-digit pincode"
                         required
                         pattern="[0-9]{6}"
                         maxLength={6}
+                        list="pincode-suggestions"
                         className={validationErrors.deliveryPincode ? "border-red-500" : ""}
                       />
+                      <datalist id="pincode-suggestions">
+                        {formData.deliveryCity && getPincodesForCity(formData.deliveryCity).slice(0, 20).map((data) => (
+                          <option key={data.pincode} value={data.pincode}>
+                            {data.area ? `${data.area} - ${data.pincode}` : data.pincode}
+                          </option>
+                        ))}
+                      </datalist>
                       {validationErrors.deliveryPincode && (
                         <div className="flex items-center gap-2 mt-1 text-sm text-red-600">
                           <AlertCircle className="h-4 w-4" />
                           <span>{validationErrors.deliveryPincode}</span>
                         </div>
+                      )}
+                      {formData.deliveryCity && !validationErrors.deliveryPincode && (
+                        <p className="text-xs text-gray-500 mt-1">
+                          Valid {formData.deliveryCity} pincodes start with {getPincodesForCity(formData.deliveryCity)[0]?.pincode.substring(0, 3)}xxx
+                        </p>
                       )}
                     </div>
 
