@@ -30,6 +30,24 @@ import { validatePincodeForCity, getCityFromPincode, getPincodesForCity } from "
 
 type CheckoutStep = "delivery" | "payment" | "review";
 
+interface VendorSubscription {
+  plan: {
+    name: string;
+    code: string;
+    deliveryFee: number;
+    monthlyPrice: number;
+  } | null;
+  isExpired: boolean;
+  validTill: Date | null;
+}
+
+interface VendorCredit {
+  hasCredit: boolean;
+  creditLimit: number;
+  creditOutstanding: number;
+  availableCredit: number;
+}
+
 export default function CheckoutPage() {
   const router = useRouter();
   const { data: session } = useSession();
@@ -38,6 +56,9 @@ export default function CheckoutPage() {
   const [currentStep, setCurrentStep] = useState<CheckoutStep>("delivery");
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
   const [serverErrors, setServerErrors] = useState<string[]>([]);
+  const [vendorSubscription, setVendorSubscription] = useState<VendorSubscription | null>(null);
+  const [vendorCredit, setVendorCredit] = useState<VendorCredit | null>(null);
+  const [loadingSubscription, setLoadingSubscription] = useState(true);
 
   const [formData, setFormData] = useState({
     deliveryAddress: "",
@@ -67,6 +88,28 @@ export default function CheckoutPage() {
       }
     }
   }, []);
+
+  // Fetch vendor subscription and credit information
+  useEffect(() => {
+    async function fetchVendorInfo() {
+      try {
+        const res = await fetch("/api/vendor/subscription");
+        if (res.ok) {
+          const data = await res.json();
+          setVendorSubscription(data.subscription);
+          setVendorCredit(data.credit);
+        }
+      } catch (error) {
+        console.error("Failed to fetch vendor subscription:", error);
+      } finally {
+        setLoadingSubscription(false);
+      }
+    }
+
+    if (session?.user?.id) {
+      fetchVendorInfo();
+    }
+  }, [session]);
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -544,14 +587,31 @@ export default function CheckoutPage() {
                       setFormData({ ...formData, paymentMethod: value })
                     }
                   >
-                    <div className="flex items-center space-x-2 p-4 border-2 border-green-600 rounded-lg bg-green-50">
-                      <RadioGroupItem value="CREDIT" id="credit" />
+                    <div className={`flex items-center space-x-2 p-4 border-2 rounded-lg ${
+                      vendorCredit?.hasCredit && !vendorCredit?.creditSuspended
+                        ? "border-green-600 bg-green-50"
+                        : "border-gray-300 bg-gray-50"
+                    }`}>
+                      <RadioGroupItem
+                        value="CREDIT"
+                        id="credit"
+                        disabled={!vendorCredit?.hasCredit || vendorCredit?.creditSuspended}
+                      />
                       <Label htmlFor="credit" className="flex-1 cursor-pointer">
-                        <div className="font-semibold text-green-900">Net-2 Credit</div>
-                        <div className="text-sm text-green-700">
-                          Pay within 2 days of delivery
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <div className="font-semibold text-green-900">Net-7 Credit</div>
+                            <div className="text-sm text-green-700">
+                              Pay within 7 days of delivery
+                            </div>
+                          </div>
+                          {vendorCredit?.hasCredit && !vendorCredit?.creditSuspended && (
+                            <Badge className="bg-green-600">Enabled</Badge>
+                          )}
+                          {!vendorCredit?.hasCredit && (
+                            <Badge variant="outline" className="text-gray-500">Not Available</Badge>
+                          )}
                         </div>
-                        <Badge className="mt-2 bg-green-600">Recommended for B2B</Badge>
                       </Label>
                     </div>
 
@@ -576,10 +636,45 @@ export default function CheckoutPage() {
                     </div>
                   </RadioGroup>
 
-                  {formData.paymentMethod === "CREDIT" && (
-                    <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-                      <p className="text-sm text-yellow-800">
-                        <strong>Note:</strong> Credit payment is subject to approval. You&apos;ll receive a payment reminder 1 day before the due date.
+                  {formData.paymentMethod === "CREDIT" && vendorCredit?.hasCredit && (
+                    <div className="space-y-3">
+                      <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                        <div className="flex justify-between items-center mb-2">
+                          <span className="text-sm font-semibold text-green-900">Credit Limit</span>
+                          <span className="text-sm font-bold text-green-700">
+                            {formatPrice(vendorCredit.creditLimit)}
+                          </span>
+                        </div>
+                        <div className="flex justify-between items-center mb-2">
+                          <span className="text-sm text-green-700">Outstanding</span>
+                          <span className="text-sm text-green-700">
+                            {formatPrice(vendorCredit.creditOutstanding)}
+                          </span>
+                        </div>
+                        <div className="flex justify-between items-center pt-2 border-t border-green-200">
+                          <span className="text-sm font-semibold text-green-900">Available Credit</span>
+                          <span className="text-lg font-bold text-green-700">
+                            {formatPrice(vendorCredit.availableCredit)}
+                          </span>
+                        </div>
+                      </div>
+
+                      {vendorCredit.availableCredit < (getTotalPrice() + (vendorSubscription?.plan?.deliveryFee || 0)) && (
+                        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+                          <p className="text-sm text-red-800">
+                            <strong>Warning:</strong> Insufficient credit available for this order.
+                            Available: {formatPrice(vendorCredit.availableCredit)}, Required: {formatPrice(getTotalPrice() + (vendorSubscription?.plan?.deliveryFee || 0))}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {formData.paymentMethod === "CREDIT" && !vendorCredit?.hasCredit && (
+                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                      <p className="text-sm text-blue-800">
+                        <strong>Credit Not Available:</strong> Credit facility is available for verified vendors with 45+ days of order history.
+                        Please contact support to enable credit for your account.
                       </p>
                     </div>
                   )}
@@ -705,27 +800,55 @@ export default function CheckoutPage() {
                 <CardTitle>Order Summary</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Items ({getTotalItems()})</span>
-                    <span className="font-medium">{formatPrice(getTotalPrice())}</span>
+                {loadingSubscription ? (
+                  <div className="space-y-2 animate-pulse">
+                    <div className="h-4 bg-gray-200 rounded w-full"></div>
+                    <div className="h-4 bg-gray-200 rounded w-3/4"></div>
                   </div>
+                ) : (
+                  <div className="space-y-2">
+                    <div className="flex justify-between text-sm">
+                      <span className="text-gray-600">Subtotal ({getTotalItems()} items)</span>
+                      <span className="font-medium">{formatPrice(getTotalPrice())}</span>
+                    </div>
 
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Delivery Charges</span>
-                    <span className="text-green-600 font-medium">Free</span>
-                  </div>
+                    {vendorSubscription?.plan && (
+                      <>
+                        <div className="flex justify-between text-sm">
+                          <div className="flex flex-col">
+                            <span className="text-gray-600">Delivery Charges</span>
+                            <span className="text-xs text-gray-500">
+                              {vendorSubscription.plan.name}
+                            </span>
+                          </div>
+                          {vendorSubscription.plan.deliveryFee === 0 ? (
+                            <span className="text-green-600 font-medium">FREE</span>
+                          ) : (
+                            <span className="font-medium">{formatPrice(vendorSubscription.plan.deliveryFee)}</span>
+                          )}
+                        </div>
+                      </>
+                    )}
 
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">GST (Included)</span>
-                    <span className="text-gray-600">-</span>
-                  </div>
+                    <div className="flex justify-between text-sm">
+                      <span className="text-gray-600">GST (Included)</span>
+                      <span className="text-gray-600">-</span>
+                    </div>
 
-                  <div className="border-t pt-3 flex justify-between text-lg font-bold">
-                    <span>Total Amount</span>
-                    <span className="text-green-700">{formatPrice(getTotalPrice())}</span>
+                    <div className="border-t pt-3">
+                      <div className="flex justify-between items-baseline">
+                        <span className="text-lg font-bold">Indicative Total</span>
+                        <span className="text-2xl font-bold text-green-700">
+                          {formatPrice(getTotalPrice() + (vendorSubscription?.plan?.deliveryFee || 0))}
+                        </span>
+                      </div>
+                      <p className="text-xs text-amber-600 mt-1 flex items-center gap-1">
+                        <AlertCircle className="h-3 w-3" />
+                        Final price confirmed before dispatch
+                      </p>
+                    </div>
                   </div>
-                </div>
+                )}
 
                 <div className="border-t pt-4">
                   <div className="flex items-start gap-2 text-sm text-gray-600">
@@ -734,11 +857,29 @@ export default function CheckoutPage() {
                   </div>
                 </div>
 
-                <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-                  <p className="text-xs text-green-800">
-                    🎉 You&apos;re getting free delivery on this order!
-                  </p>
-                </div>
+                {vendorSubscription?.plan?.deliveryFee === 0 && (
+                  <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+                    <p className="text-xs text-green-800">
+                      🎉 You&apos;re getting FREE delivery with your {vendorSubscription.plan.name}!
+                    </p>
+                  </div>
+                )}
+
+                {vendorSubscription?.plan?.code === "FREE" && (
+                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                    <p className="text-xs font-semibold text-blue-900 mb-1">
+                      💡 Save on delivery fees
+                    </p>
+                    <p className="text-xs text-blue-700 mb-2">
+                      Upgrade to Standard plan and pay only ₹12 per delivery
+                    </p>
+                    <Link href="/vendor/subscription">
+                      <Button variant="outline" size="sm" className="w-full text-xs">
+                        View Plans
+                      </Button>
+                    </Link>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </div>
