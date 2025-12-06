@@ -9,17 +9,22 @@ export async function POST(req: NextRequest) {
     const session = await getServerSession(authOptions);
 
     if (!session?.user?.id) {
+      console.error("Order creation failed: No session");
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const body = await req.json();
     const { items, deliveryAddress, contactPhone, deliveryNotes, paymentMethod } = body;
 
+    console.log("Creating order for user:", session.user.id, "with items:", items.length);
+
     if (!items || items.length === 0) {
+      console.error("Order creation failed: No items");
       return NextResponse.json({ error: "No items in order" }, { status: 400 });
     }
 
     if (!deliveryAddress || !contactPhone) {
+      console.error("Order creation failed: Missing delivery info");
       return NextResponse.json(
         { error: "Delivery address and contact phone are required" },
         { status: 400 }
@@ -32,8 +37,13 @@ export async function POST(req: NextRequest) {
     });
 
     if (!vendor) {
-      return NextResponse.json({ error: "Vendor profile not found" }, { status: 404 });
+      console.error("Vendor profile not found for user:", session.user.id);
+      return NextResponse.json({
+        error: "Vendor profile not found. Please complete your profile setup first."
+      }, { status: 404 });
     }
+
+    console.log("Vendor found:", vendor.id);
 
     // Get products to find supplierId and unit
     const productIds = items.map((item: any) => item.productId);
@@ -42,10 +52,15 @@ export async function POST(req: NextRequest) {
       select: { id: true, supplierId: true, unit: true },
     });
 
+    console.log("Found products:", products.length, "for", productIds.length, "items");
+
     // Group items by supplier
     const itemsBySupplier = items.reduce((acc: any, item: any) => {
       const product = products.find((p) => p.id === item.productId);
-      if (!product) return acc;
+      if (!product) {
+        console.warn("Product not found for item:", item.productId);
+        return acc;
+      }
 
       if (!acc[product.supplierId]) {
         acc[product.supplierId] = [];
@@ -57,8 +72,11 @@ export async function POST(req: NextRequest) {
     // For now, we'll take the first supplier (in future, we can create multiple orders)
     const supplierIds = Object.keys(itemsBySupplier);
     if (supplierIds.length === 0) {
+      console.error("No valid products found in order");
       return NextResponse.json({ error: "No valid products found" }, { status: 400 });
     }
+
+    console.log("Grouped items by supplier:", supplierIds.length, "suppliers");
 
     const supplierId = supplierIds[0];
     const orderItems = itemsBySupplier[supplierId];
@@ -174,20 +192,27 @@ export async function POST(req: NextRequest) {
       return newOrder;
     });
 
+    console.log("Order created successfully:", order.id);
+
     // Send notifications to vendor
-    const notification = NotificationTemplates.ORDER_PLACED(order.orderNumber, order.total);
-    await sendNotification({
-      userId: session.user.id,
-      ...notification,
-      data: { orderId: order.id, orderNumber: order.orderNumber },
-      channels: ["database", "whatsapp"], // Send via database and WhatsApp
-    });
+    try {
+      const notification = NotificationTemplates.ORDER_PLACED(order.orderNumber, order.total);
+      await sendNotification({
+        userId: session.user.id,
+        ...notification,
+        data: { orderId: order.id, orderNumber: order.orderNumber },
+        channels: ["database", "whatsapp"], // Send via database and WhatsApp
+      });
+    } catch (notifError) {
+      console.error("Notification failed (non-critical):", notifError);
+    }
 
     return NextResponse.json({ order }, { status: 201 });
   } catch (error) {
     console.error("Create order error:", error);
+    const errorMessage = error instanceof Error ? error.message : "Failed to create order";
     return NextResponse.json(
-      { error: "Failed to create order" },
+      { error: errorMessage, details: process.env.NODE_ENV === "development" ? String(error) : undefined },
       { status: 500 }
     );
   }
@@ -198,6 +223,7 @@ export async function GET(req: NextRequest) {
     const session = await getServerSession(authOptions);
 
     if (!session?.user?.id) {
+      console.error("Fetch orders failed: No session");
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -207,8 +233,13 @@ export async function GET(req: NextRequest) {
     });
 
     if (!vendor) {
-      return NextResponse.json({ error: "Vendor profile not found" }, { status: 404 });
+      console.error("Vendor profile not found for user:", session.user.id);
+      return NextResponse.json({
+        error: "Vendor profile not found. Please complete your profile setup first."
+      }, { status: 404 });
     }
+
+    console.log("Fetching orders for vendor:", vendor.id);
 
     // Get all orders for this vendor
     const rawOrders = await prisma.order.findMany({
@@ -228,6 +259,8 @@ export async function GET(req: NextRequest) {
       orderBy: { createdAt: "desc" },
     });
 
+    console.log("Found orders:", rawOrders.length);
+
     // Map capitalized relations to lowercase for frontend
     const orders = rawOrders.map(order => ({
       ...order,
@@ -244,6 +277,10 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ orders });
   } catch (error) {
     console.error("Get orders error:", error);
-    return NextResponse.json({ error: "Failed to fetch orders" }, { status: 500 });
+    const errorMessage = error instanceof Error ? error.message : "Failed to fetch orders";
+    return NextResponse.json({
+      error: errorMessage,
+      details: process.env.NODE_ENV === "development" ? String(error) : undefined
+    }, { status: 500 });
   }
 }
