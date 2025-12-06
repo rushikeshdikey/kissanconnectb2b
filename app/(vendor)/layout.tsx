@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { LogOut, ShoppingCart, Heart, ListOrdered, User } from "lucide-react";
+import { LogOut, ShoppingCart, Heart, ListOrdered, User, TrendingUp } from "lucide-react";
 import { signOut } from "next-auth/react";
 import { CartProvider, useCart } from "@/lib/cart-context";
 import { FavoriteProvider } from "@/lib/favorites-context";
@@ -31,6 +31,12 @@ function TopNavigation({ userName }: { userName: string }) {
                 <Button variant="ghost" size="sm">
                   <Heart className="h-4 w-4 mr-2" />
                   <span>Favorites</span>
+                </Button>
+              </Link>
+              <Link href="/price-tracking">
+                <Button variant="ghost" size="sm">
+                  <TrendingUp className="h-4 w-4 mr-2" />
+                  <span>Prices</span>
                 </Button>
               </Link>
               <Link href="/orders">

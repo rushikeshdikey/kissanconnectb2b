@@ -21,6 +21,7 @@ import {
 import { formatPrice } from "@/lib/utils";
 import toast from "react-hot-toast";
 import { downloadInvoice, printInvoice } from "@/lib/invoice-generator";
+import { DeliveryTracker } from "@/components/delivery-tracker";
 
 interface OrderItem {
   id: string;
@@ -48,6 +49,16 @@ interface Order {
   paymentMethod: string;
   paymentStatus: string;
   createdAt: string;
+  confirmedAt?: string;
+  packedAt?: string;
+  dispatchedAt?: string;
+  deliveredAt?: string;
+  deliveryPersonName?: string;
+  deliveryPersonPhone?: string;
+  vehicleNumber?: string;
+  estimatedDeliveryTime?: string;
+  actualDeliveryTime?: string;
+  trackingNotes?: string;
   items: OrderItem[];
   vendor: {
     businessName: string;
@@ -244,6 +255,23 @@ export default function OrderDetailPage() {
         <div className="grid lg:grid-cols-3 gap-8">
           {/* Order Details */}
           <div className="lg:col-span-2 space-y-6">
+            {/* Delivery Tracker */}
+            <DeliveryTracker
+              orderNumber={order.orderNumber}
+              status={order.status}
+              confirmedAt={order.confirmedAt}
+              packedAt={order.packedAt}
+              dispatchedAt={order.dispatchedAt}
+              deliveredAt={order.deliveredAt}
+              deliveryPersonName={order.deliveryPersonName}
+              deliveryPersonPhone={order.deliveryPersonPhone}
+              vehicleNumber={order.vehicleNumber}
+              estimatedDeliveryTime={order.estimatedDeliveryTime}
+              actualDeliveryTime={order.actualDeliveryTime}
+              trackingNotes={order.trackingNotes}
+              deliveryAddress={order.deliveryAddress}
+            />
+
             {/* Order Items */}
             <Card>
               <CardHeader>

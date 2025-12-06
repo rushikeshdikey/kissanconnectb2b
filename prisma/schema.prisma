@@ -135,6 +135,12 @@ model Order {
   dispatchedAt      DateTime?
   deliveredAt       DateTime?
   deliveryProof     String?
+  deliveryPersonName String?
+  deliveryPersonPhone String?
+  vehicleNumber     String?
+  estimatedDeliveryTime DateTime?
+  actualDeliveryTime DateTime?
+  trackingNotes     String?
   rating            Int?
   feedback          String?
   hasIssue          Boolean       @default(false)
@@ -199,6 +205,8 @@ model Product {
   Category         Category          @relation(fields: [categoryId], references: [id])
   Supplier         Supplier          @relation(fields: [supplierId], references: [id], onDelete: Cascade)
   ProductAnalytics ProductAnalytics?
+  PriceHistory     PriceHistory[]
+  PriceAlert       PriceAlert[]
 
   @@index([categoryId])
   @@index([isActive])
@@ -331,6 +339,7 @@ model Vendor {
   Order           Order[]
   User            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   VendorAnalytics VendorAnalytics?
+  PriceAlert      PriceAlert[]
 
   @@index([businessType])
   @@index([isActive])
@@ -361,6 +370,37 @@ model VerificationToken {
   expires    DateTime
 
   @@unique([identifier, token])
+}
+
+model PriceHistory {
+  id            String   @id @default(cuid())
+  productId     String
+  price         Int
+  priceChange   Int?
+  changePercent Float?
+  reason        String?
+  createdAt     DateTime @default(now())
+  Product       Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, createdAt])
+  @@index([createdAt])
+}
+
+model PriceAlert {
+  id          String    @id @default(cuid())
+  vendorId    String
+  productId   String
+  targetPrice Int
+  isActive    Boolean   @default(true)
+  notifiedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  Vendor      Vendor    @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  Product     Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([vendorId, productId])
+  @@index([productId, isActive])
+  @@index([vendorId])
 }
 
 enum ActivityType {
