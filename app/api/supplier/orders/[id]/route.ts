@@ -3,119 +3,10 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 
-export async function GET(
-  req: NextRequest,
-  { params }: { params: { id: string } }
-) {
-  try {
-    const session = await getServerSession(authOptions);
-
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const supplier = await prisma.supplier.findUnique({
-      where: { userId: session.user.id },
-    });
-
-    if (!supplier) {
-      return NextResponse.json(
-        { error: "Supplier profile not found" },
-        { status: 404 }
-      );
-    }
-
-    const order = await prisma.order.findFirst({
-      where: {
-        id: params.id,
-        supplierId: supplier.id, // Verify order belongs to this supplier
-      },
-      include: {
-        Vendor: {
-          include: {
-            User: {
-              select: {
-                name: true,
-                email: true,
-                phone: true,
-              },
-            },
-          },
-        },
-        OrderItem: {
-          include: {
-            Product: {
-              select: {
-                id: true,
-                name: true,
-                nameHindi: true,
-                unit: true,
-                image: true,
-              },
-            },
-          },
-        },
-      },
-    });
-
-    if (!order) {
-      return NextResponse.json(
-        { error: "Order not found or access denied" },
-        { status: 404 }
-      );
-    }
-
-    // Format order with calculated totalAmount and proper data
-    const totalAmount = order.OrderItem.reduce((sum, item) => sum + item.total, 0);
-    const deliveryAddress =
-      typeof order.deliveryAddress === "string"
-        ? order.deliveryAddress
-        : JSON.stringify(order.deliveryAddress);
-    const contactPhone = order.Vendor.User.phone || "";
-
-    const formattedOrder = {
-      ...order,
-      totalAmount,
-      deliveryAddress,
-      contactPhone,
-      supplier: {
-        businessName: supplier.businessName,
-        address: supplier.address,
-        gstNumber: supplier.gstNumber,
-        fssaiNumber: supplier.fssaiNumber,
-      },
-      vendor: {
-        businessName: order.Vendor.businessName,
-        address: order.Vendor.address,
-        gstNumber: order.Vendor.gstNumber,
-        user: order.Vendor.User,
-      },
-      items: order.OrderItem.map((item) => ({
-        id: item.id,
-        productId: item.productId,
-        quantity: item.quantity,
-        pricePerUnit: item.pricePerUnit,
-        totalPrice: item.total,
-        product: {
-          id: item.Product.id,
-          name: item.Product.name,
-          nameHindi: item.Product.nameHindi,
-          unit: item.Product.unit,
-          image: item.Product.image,
-        },
-      })),
-    };
-
-    return NextResponse.json({ order: formattedOrder });
-  } catch (error) {
-    console.error("Get order error:", error);
-    return NextResponse.json(
-      { error: "Failed to fetch order" },
-      { status: 500 }
-    );
-  }
-}
-
+/**
+ * PATCH /api/supplier/orders/[id]
+ * Update order status
+ */
 export async function PATCH(
   req: NextRequest,
   { params }: { params: { id: string } }
@@ -127,15 +18,10 @@ export async function PATCH(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    if (session.user.role !== "SUPPLIER") {
-      return NextResponse.json(
-        { error: "Access denied. Supplier only." },
-        { status: 403 }
-      );
-    }
-
+    // Get supplier profile
     const supplier = await prisma.supplier.findUnique({
       where: { userId: session.user.id },
+      select: { id: true },
     });
 
     if (!supplier) {
@@ -145,127 +31,62 @@ export async function PATCH(
       );
     }
 
-    const order = await prisma.order.findFirst({
-      where: {
-        id: params.id,
-        supplierId: supplier.id, // Verify order belongs to this supplier
-      },
-    });
-
-    if (!order) {
-      return NextResponse.json(
-        { error: "Order not found or access denied" },
-        { status: 404 }
-      );
-    }
-
     const body = await req.json();
     const { status } = body;
 
-    // Validate status transition
-    const validStatuses = [
-      "PENDING",
-      "CONFIRMED",
-      "PREPARING",
-      "OUT_FOR_DELIVERY",
-      "DELIVERED",
-      "CANCELLED",
-    ];
-
-    if (!validStatuses.includes(status)) {
-      return NextResponse.json({ error: "Invalid status" }, { status: 400 });
-    }
-
-    // Prevent invalid status transitions
-    const currentStatus = order.status;
-
-    // Cannot change status if order is already delivered or cancelled
-    if (currentStatus === "DELIVERED" || currentStatus === "CANCELLED") {
+    if (!status) {
       return NextResponse.json(
-        {
-          error: `Cannot change status of ${currentStatus.toLowerCase()} order`,
-        },
+        { error: "Status is required" },
         { status: 400 }
       );
     }
 
-    const updatedOrder = await prisma.order.update({
+    // Verify order belongs to this supplier
+    const existingOrder = await prisma.order.findUnique({
       where: { id: params.id },
-      data: { status },
-      include: {
-        Vendor: {
-          include: {
-            User: {
-              select: {
-                name: true,
-                email: true,
-                phone: true,
-              },
-            },
-          },
-        },
-        OrderItem: {
-          include: {
-            Product: {
-              select: {
-                id: true,
-                name: true,
-                nameHindi: true,
-                unit: true,
-                image: true,
-              },
-            },
-          },
-        },
-      },
+      select: { supplierId: true, status: true },
     });
 
-    // Format order with calculated totalAmount and proper data
-    const totalAmount = updatedOrder.OrderItem.reduce(
-      (sum, item) => sum + item.total,
-      0
-    );
-    const deliveryAddress =
-      typeof updatedOrder.deliveryAddress === "string"
-        ? updatedOrder.deliveryAddress
-        : JSON.stringify(updatedOrder.deliveryAddress);
-    const contactPhone = updatedOrder.Vendor.User.phone || "";
+    if (!existingOrder) {
+      return NextResponse.json({ error: "Order not found" }, { status: 404 });
+    }
 
-    const formattedOrder = {
-      ...updatedOrder,
-      totalAmount,
-      deliveryAddress,
-      contactPhone,
-      supplier: {
-        businessName: supplier.businessName,
-        address: supplier.address,
-        gstNumber: supplier.gstNumber,
-        fssaiNumber: supplier.fssaiNumber,
-      },
-      vendor: {
-        businessName: updatedOrder.Vendor.businessName,
-        address: updatedOrder.Vendor.address,
-        gstNumber: updatedOrder.Vendor.gstNumber,
-        user: updatedOrder.Vendor.User,
-      },
-      items: updatedOrder.OrderItem.map((item) => ({
-        id: item.id,
-        productId: item.productId,
-        quantity: item.quantity,
-        pricePerUnit: item.pricePerUnit,
-        totalPrice: item.total,
-        product: {
-          id: item.Product.id,
-          name: item.Product.name,
-          nameHindi: item.Product.nameHindi,
-          unit: item.Product.unit,
-          image: item.Product.image,
-        },
-      })),
+    if (existingOrder.supplierId !== supplier.id) {
+      return NextResponse.json(
+        { error: "You do not have permission to update this order" },
+        { status: 403 }
+      );
+    }
+
+    // Update order status with timestamps
+    const updateData: any = {
+      status,
+      updatedAt: new Date(),
     };
 
-    return NextResponse.json({ order: formattedOrder });
-  } catch (error) {
+    if (status === "CONFIRMED") {
+      updateData.confirmedAt = new Date();
+    } else if (status === "PREPARING") {
+      updateData.packedAt = new Date();
+    } else if (status === "OUT_FOR_DELIVERY") {
+      updateData.dispatchedAt = new Date();
+    } else if (status === "DELIVERED") {
+      updateData.deliveredAt = new Date();
+      updateData.paymentStatus = "COMPLETED";
+    }
+
+    const updatedOrder = await prisma.order.update({
+      where: { id: params.id },
+      data: updateData,
+    });
+
+    console.log(`Order ${updatedOrder.orderNumber} status updated to ${status} by supplier ${supplier.id}`);
+
+    return NextResponse.json({
+      success: true,
+      order: updatedOrder,
+    });
+  } catch (error: any) {
     console.error("Update order status error:", error);
     return NextResponse.json(
       { error: "Failed to update order status" },

@@ -233,6 +233,78 @@ export default function CheckoutPage() {
     }
   };
 
+  const handleRazorpayPayment = async (orderId: string) => {
+    try {
+      const res = await fetch("/api/payment/create-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to create payment order");
+      }
+
+      const options = {
+        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+        amount: data.amount,
+        currency: data.currency,
+        name: "VEEGIE",
+        description: `Order #${data.orderNumber}`,
+        order_id: data.razorpayOrderId,
+        handler: async function (response: any) {
+          try {
+            const verifyRes = await fetch("/api/payment/verify", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                orderId: orderId,
+                razorpayOrderId: response.razorpay_order_id,
+                razorpayPaymentId: response.razorpay_payment_id,
+                razorpaySignature: response.razorpay_signature,
+              }),
+            });
+
+            const verifyData = await verifyRes.json();
+
+            if (!verifyRes.ok) {
+              throw new Error(verifyData.error || "Payment verification failed");
+            }
+
+            toast.success("Payment successful! Order confirmed.");
+            clearCart();
+            router.push(`/orders/${orderId}`);
+          } catch (error: any) {
+            console.error("Payment verification error:", error);
+            toast.error(error.message || "Payment verification failed");
+          }
+        },
+        prefill: {
+          name: formData.deliveryAddress,
+          contact: formData.contactPhone,
+        },
+        theme: {
+          color: "#16a34a",
+        },
+      };
+
+      const rzp = new (window as any).Razorpay(options);
+
+      rzp.on("payment.failed", function (response: any) {
+        toast.error("Payment failed. Please try again.");
+        console.error("Payment failed:", response.error);
+      });
+
+      rzp.open();
+    } catch (error: any) {
+      console.error("Razorpay payment error:", error);
+      toast.error(error.message || "Failed to initiate payment");
+      throw error;
+    }
+  };
+
   const handleSubmit = async () => {
     if (items.length === 0) {
       toast.error("Your cart is empty");
@@ -304,9 +376,13 @@ export default function CheckoutPage() {
         return;
       }
 
-      toast.success("Order placed successfully!");
-      clearCart();
-      router.push(`/orders/${data.order.id}`);
+      if (formData.paymentMethod === "UPI") {
+        await handleRazorpayPayment(data.order.id);
+      } else {
+        toast.success("Order placed successfully!");
+        clearCart();
+        router.push(`/orders/${data.order.id}`);
+      }
     } catch (error: Error | unknown) {
       console.error("Checkout error:", error);
       const errorMessage = error instanceof Error ? error.message : "Failed to place order";

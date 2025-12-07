@@ -3,8 +3,10 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 
-export const dynamic = 'force-dynamic';
-
+/**
+ * GET /api/supplier/orders
+ * Get all orders for the logged-in supplier
+ */
 export async function GET(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
@@ -16,28 +18,19 @@ export async function GET(req: NextRequest) {
     // Get supplier profile
     const supplier = await prisma.supplier.findUnique({
       where: { userId: session.user.id },
+      select: { id: true },
     });
 
     if (!supplier) {
-      return NextResponse.json({ error: "Supplier profile not found" }, { status: 404 });
+      return NextResponse.json(
+        { error: "Supplier profile not found" },
+        { status: 404 }
+      );
     }
 
-    const { searchParams } = new URL(req.url);
-    const status = searchParams.get("status");
-    const limit = parseInt(searchParams.get("limit") || "20");
-
-    // Build where clause - orders have supplierId field
-    const where: any = {
-      supplierId: supplier.id,
-    };
-
-    if (status) {
-      where.status = status;
-    }
-
-    // Get orders for this supplier
-    const orders = await prisma.order.findMany({
-      where,
+    // Get all orders for this supplier
+    const rawOrders = await prisma.order.findMany({
+      where: { supplierId: supplier.id },
       include: {
         OrderItem: {
           include: {
@@ -46,9 +39,8 @@ export async function GET(req: NextRequest) {
                 id: true,
                 name: true,
                 nameHindi: true,
-                image: true,
                 unit: true,
-                slug: true,
+                image: true,
               },
             },
           },
@@ -66,46 +58,40 @@ export async function GET(req: NextRequest) {
         },
       },
       orderBy: { createdAt: "desc" },
-      take: limit,
     });
 
-    // Format orders with calculated totalAmount and proper address/phone
-    const formattedOrders = orders.map((order) => {
-      // Calculate total amount from items
-      const totalAmount = order.OrderItem.reduce(
-        (sum, item) => sum + item.total,
-        0
-      );
+    // Transform data for frontend
+    const orders = rawOrders.map((order) => ({
+      id: order.id,
+      orderNumber: order.orderNumber,
+      status: order.status,
+      totalAmount: order.total,
+      deliveryAddress: order.deliveryAddress,
+      contactPhone: typeof order.deliveryAddress === 'object' && order.deliveryAddress !== null
+        ? (order.deliveryAddress as any).phone || 'N/A'
+        : 'N/A',
+      paymentMethod: order.paymentMethod,
+      createdAt: order.createdAt.toISOString(),
+      items: order.OrderItem.map((item) => ({
+        id: item.id,
+        productId: item.productId,
+        quantity: item.quantity,
+        pricePerUnit: item.pricePerUnit,
+        totalPrice: item.total,
+        product: item.Product,
+      })),
+      vendor: {
+        businessName: order.Vendor.businessName,
+        user: order.Vendor.User,
+      },
+    }));
 
-      // Format delivery address (it's stored as JSON)
-      const deliveryAddress =
-        typeof order.deliveryAddress === "string"
-          ? order.deliveryAddress
-          : JSON.stringify(order.deliveryAddress);
-
-      // Get contact phone from vendor user
-      const contactPhone = order.Vendor.User.phone || "";
-
-      return {
-        ...order,
-        totalAmount,
-        deliveryAddress,
-        contactPhone,
-        vendor: {
-          ...order.Vendor,
-          user: order.Vendor.User, // Map User to lowercase user for frontend
-        },
-        items: order.OrderItem.map((item) => ({
-          ...item,
-          totalPrice: item.total, // Map 'total' to 'totalPrice' for frontend
-          product: item.Product, // Map Product to lowercase product for frontend
-        })),
-      };
-    });
-
-    return NextResponse.json({ orders: formattedOrders });
-  } catch (error) {
+    return NextResponse.json({ orders });
+  } catch (error: any) {
     console.error("Get supplier orders error:", error);
-    return NextResponse.json({ error: "Failed to fetch orders" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to fetch orders" },
+      { status: 500 }
+    );
   }
 }
