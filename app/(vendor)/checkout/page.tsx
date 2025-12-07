@@ -168,12 +168,18 @@ export default function CheckoutPage() {
 
   // Helper function to calculate total delivery fees
   const getTotalDeliveryFee = () => {
+    if (!deliveryFees || Object.keys(deliveryFees).length === 0) return 0;
     return Object.values(deliveryFees).reduce((total, fee) => total + fee.totalFee, 0);
   };
 
   // Helper function to get grand total (cart + delivery)
   const getGrandTotal = () => {
-    return getTotalPrice() + getTotalDeliveryFee();
+    try {
+      return getTotalPrice() + getTotalDeliveryFee();
+    } catch (error) {
+      console.error("Error calculating grand total:", error);
+      return getTotalPrice();
+    }
   };
 
   const handleInputChange = (
