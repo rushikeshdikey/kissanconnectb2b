@@ -17,6 +17,9 @@ import {
   Loader2,
   Download,
   Printer,
+  AlertCircle,
+  TrendingUp,
+  TrendingDown,
 } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 import toast from "react-hot-toast";
@@ -29,6 +32,13 @@ interface OrderItem {
   quantity: number;
   pricePerUnit: number;
   total: number;
+  // NEW: Indicative pricing fields
+  indicativePricePerUnit?: number;
+  indicativeSubtotal?: number;
+  // NEW: Final pricing fields
+  finalPricePerUnit?: number;
+  finalSubtotal?: number;
+  varianceApplied?: number;
   product: {
     id: string;
     name: string;
@@ -45,6 +55,16 @@ interface Order {
   status: string;
   subtotal: number;
   total: number;
+  // NEW: Price status tracking
+  priceStatus?: string;
+  pricingFinalizedAt?: string;
+  // NEW: Indicative pricing
+  indicativeSubtotal?: number;
+  indicativeTotal?: number;
+  // NEW: Final pricing
+  finalSubtotal?: number;
+  finalTotal?: number;
+  deliveryFeeApplied?: number;
   deliveryAddress: any; // JSON object
   deliveryNotes?: string;
   paymentMethod: string;
@@ -182,6 +202,15 @@ export default function OrderDetailPage() {
     return colors[status] || "bg-gray-100 text-gray-800";
   };
 
+  const getPriceStatusColor = (status?: string) => {
+    const colors: Record<string, string> = {
+      PENDING: "bg-amber-100 text-amber-800 border-amber-300",
+      FINALIZED: "bg-green-100 text-green-800 border-green-300",
+      LOCKED: "bg-blue-100 text-blue-800 border-blue-300",
+    };
+    return colors[status || "PENDING"] || "bg-gray-100 text-gray-800 border-gray-300";
+  };
+
   const handleDownloadInvoice = () => {
     if (!order) return;
 
@@ -316,44 +345,111 @@ export default function OrderDetailPage() {
             {/* Order Items */}
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Package className="h-5 w-5" />
-                  Order Items
-                </CardTitle>
+                <div className="flex items-center justify-between">
+                  <CardTitle className="flex items-center gap-2">
+                    <Package className="h-5 w-5" />
+                    Order Items
+                  </CardTitle>
+                  {order.priceStatus && (
+                    <Badge className={`${getPriceStatusColor(order.priceStatus)} border`}>
+                      {order.priceStatus === "PENDING" && (
+                        <>
+                          <AlertCircle className="h-3 w-3 mr-1" />
+                          Price Pending
+                        </>
+                      )}
+                      {order.priceStatus === "FINALIZED" && (
+                        <>
+                          <CheckCircle2 className="h-3 w-3 mr-1" />
+                          Price Finalized
+                        </>
+                      )}
+                      {order.priceStatus === "LOCKED" && "Price Locked"}
+                    </Badge>
+                  )}
+                </div>
+                {order.priceStatus === "PENDING" && (
+                  <p className="text-sm text-amber-600 mt-2 flex items-center gap-2">
+                    <AlertCircle className="h-4 w-4" />
+                    Final prices will be confirmed before dispatch (typically by 3:30 AM)
+                  </p>
+                )}
+                {order.priceStatus === "FINALIZED" && order.pricingFinalizedAt && (
+                  <p className="text-sm text-green-600 mt-2 flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4" />
+                    Prices finalized on {new Date(order.pricingFinalizedAt).toLocaleString("en-IN")}
+                  </p>
+                )}
               </CardHeader>
               <CardContent className="space-y-4">
-                {order.items.map((item) => (
-                  <div key={item.id} className="flex gap-4 pb-4 border-b last:border-0">
-                    <Link href={`/products/${item.product.slug}`} className="flex-shrink-0">
-                      <div className="relative h-20 w-20 bg-gray-100 rounded-lg overflow-hidden">
-                        <Image
-                          src={item.product.image}
-                          alt={item.product.name}
-                          fill
-                          className="object-cover"
-                        />
-                      </div>
-                    </Link>
+                {order.items.map((item) => {
+                  const hasFinalPrice = item.finalPricePerUnit && item.finalSubtotal;
+                  const hasIndicativePrice = item.indicativePricePerUnit && item.indicativeSubtotal;
+                  const showPriceComparison = hasFinalPrice && hasIndicativePrice;
 
-                    <div className="flex-1">
-                      <Link href={`/products/${item.product.slug}`}>
-                        <h3 className="font-semibold text-gray-900">{item.product.name}</h3>
-                        <p className="text-sm text-gray-600">{item.product.nameHindi}</p>
+                  return (
+                    <div key={item.id} className="flex gap-4 pb-4 border-b last:border-0">
+                      <Link href={`/products/${item.product.slug}`} className="flex-shrink-0">
+                        <div className="relative h-20 w-20 bg-gray-100 rounded-lg overflow-hidden">
+                          <Image
+                            src={item.product.image}
+                            alt={item.product.name}
+                            fill
+                            className="object-cover"
+                          />
+                        </div>
                       </Link>
 
-                      <div className="flex items-center gap-4 mt-2 text-sm text-gray-600">
-                        <span>
-                          {item.quantity} {item.product.unit}
-                        </span>
-                        <span>×</span>
-                        <span>{formatPrice(item.pricePerUnit)}</span>
-                        <span className="ml-auto font-semibold text-gray-900">
-                          {formatPrice(item.total)}
-                        </span>
+                      <div className="flex-1">
+                        <Link href={`/products/${item.product.slug}`}>
+                          <h3 className="font-semibold text-gray-900">{item.product.name}</h3>
+                          <p className="text-sm text-gray-600">{item.product.nameHindi}</p>
+                        </Link>
+
+                        <div className="mt-2 space-y-1">
+                          <div className="flex items-center gap-4 text-sm text-gray-600">
+                            <span>
+                              {item.quantity} {item.product.unit}
+                            </span>
+                            <span>×</span>
+                            <span>{formatPrice(item.pricePerUnit)}</span>
+                            <span className="ml-auto font-semibold text-gray-900">
+                              {formatPrice(item.total)}
+                            </span>
+                          </div>
+
+                          {showPriceComparison && (
+                            <div className="bg-gray-50 rounded p-2 space-y-1 text-xs">
+                              <div className="flex justify-between text-gray-600">
+                                <span>Indicative:</span>
+                                <span>{formatPrice(item.indicativeSubtotal!)}</span>
+                              </div>
+                              <div className="flex justify-between font-semibold">
+                                <span>Final:</span>
+                                <span className="text-green-700">{formatPrice(item.finalSubtotal!)}</span>
+                              </div>
+                              {item.varianceApplied !== undefined && item.varianceApplied !== 0 && (
+                                <div className="flex justify-between items-center">
+                                  <span>Variance:</span>
+                                  <span className={`flex items-center gap-1 ${
+                                    item.varianceApplied > 0 ? "text-red-600" : "text-green-600"
+                                  }`}>
+                                    {item.varianceApplied > 0 ? (
+                                      <TrendingUp className="h-3 w-3" />
+                                    ) : (
+                                      <TrendingDown className="h-3 w-3" />
+                                    )}
+                                    {formatPrice(Math.abs(item.varianceApplied * item.quantity))}
+                                  </span>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </CardContent>
             </Card>
 
@@ -442,20 +538,100 @@ export default function OrderDetailPage() {
                 </div>
 
                 <div className="border-t pt-4 space-y-2">
-                  <div className="flex justify-between text-gray-600">
-                    <span>Subtotal</span>
-                    <span>{formatPrice(order.subtotal)}</span>
-                  </div>
+                  {order.priceStatus === "PENDING" && order.indicativeSubtotal && (
+                    <>
+                      <div className="flex justify-between text-sm text-gray-600">
+                        <span>Indicative Subtotal</span>
+                        <span>{formatPrice(order.indicativeSubtotal)}</span>
+                      </div>
+                      {order.deliveryFeeApplied !== undefined && (
+                        <div className="flex justify-between text-sm text-gray-600">
+                          <span>Delivery Fee</span>
+                          {order.deliveryFeeApplied === 0 ? (
+                            <span className="text-green-600 font-medium">FREE</span>
+                          ) : (
+                            <span>{formatPrice(order.deliveryFeeApplied)}</span>
+                          )}
+                        </div>
+                      )}
+                      <div className="border-t pt-2 flex justify-between text-lg font-bold">
+                        <span>Indicative Total</span>
+                        <span className="text-amber-700">{formatPrice(order.indicativeTotal || order.total)}</span>
+                      </div>
+                      <p className="text-xs text-amber-600 flex items-center gap-1">
+                        <AlertCircle className="h-3 w-3" />
+                        Final price will be confirmed before dispatch
+                      </p>
+                    </>
+                  )}
 
-                  <div className="flex justify-between text-gray-600">
-                    <span>Delivery</span>
-                    <span className="text-green-600">Free</span>
-                  </div>
+                  {order.priceStatus === "FINALIZED" && order.finalSubtotal && order.finalTotal && (
+                    <>
+                      <div className="bg-gray-50 rounded p-3 space-y-2 mb-2">
+                        <div className="flex justify-between text-xs text-gray-500">
+                          <span>Indicative:</span>
+                          <span>{formatPrice(order.indicativeSubtotal || 0)}</span>
+                        </div>
+                        <div className="flex justify-between text-sm font-semibold">
+                          <span>Final Subtotal:</span>
+                          <span className="text-green-700">{formatPrice(order.finalSubtotal)}</span>
+                        </div>
+                      </div>
 
-                  <div className="border-t pt-2 flex justify-between text-xl font-bold">
-                    <span>Total</span>
-                    <span className="text-green-700">{formatPrice(order.total)}</span>
-                  </div>
+                      {order.deliveryFeeApplied !== undefined && (
+                        <div className="flex justify-between text-sm text-gray-600">
+                          <span>Delivery Fee</span>
+                          {order.deliveryFeeApplied === 0 ? (
+                            <span className="text-green-600 font-medium">FREE</span>
+                          ) : (
+                            <span>{formatPrice(order.deliveryFeeApplied)}</span>
+                          )}
+                        </div>
+                      )}
+
+                      <div className="border-t pt-2 flex justify-between text-xl font-bold">
+                        <span>Final Total</span>
+                        <span className="text-green-700">{formatPrice(order.finalTotal)}</span>
+                      </div>
+
+                      {order.indicativeTotal && order.finalTotal !== order.indicativeTotal && (
+                        <p className="text-xs flex items-center gap-1">
+                          <span className={order.finalTotal > order.indicativeTotal ? "text-red-600" : "text-green-600"}>
+                            {order.finalTotal > order.indicativeTotal ? (
+                              <>
+                                <TrendingUp className="h-3 w-3 inline mr-1" />
+                                +{formatPrice(order.finalTotal - order.indicativeTotal)} from indicative
+                              </>
+                            ) : (
+                              <>
+                                <TrendingDown className="h-3 w-3 inline mr-1" />
+                                {formatPrice(order.indicativeTotal - order.finalTotal)} saved from indicative
+                              </>
+                            )}
+                          </span>
+                        </p>
+                      )}
+                    </>
+                  )}
+
+                  {!order.priceStatus && (
+                    <>
+                      <div className="flex justify-between text-gray-600">
+                        <span>Subtotal</span>
+                        <span>{formatPrice(order.subtotal)}</span>
+                      </div>
+
+                      <div className="flex justify-between text-gray-600">
+                        <span>Delivery</span>
+                        <span className="text-green-600">Free</span>
+                      </div>
+
+                      <div className="border-t pt-2 flex justify-between text-xl font-bold">
+                        <span>Total</span>
+                        <span className="text-green-700">{formatPrice(order.total)}</span>
+                      </div>
+                    </>
+                  )}
                 </div>
 
                 <div className="pt-4 space-y-3">
