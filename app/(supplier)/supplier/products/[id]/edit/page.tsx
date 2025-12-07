@@ -15,7 +15,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ArrowLeft, Loader2 } from "lucide-react";
-import Link from "next/link";
 import toast from "react-hot-toast";
 
 interface Category {
@@ -191,11 +190,13 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       <div>
-        <Button variant="ghost" size="sm" asChild>
-          <Link href="/supplier/products">
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to Products
-          </Link>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => router.push("/supplier/products")}
+        >
+          <ArrowLeft className="h-4 w-4 mr-2" />
+          Back to Products
         </Button>
       </div>
 
@@ -396,10 +397,13 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
             </div>
 
             <div className="flex gap-4 pt-4">
-              <Button type="button" variant="outline" className="w-full" asChild>
-                <Link href="/supplier/products" className="flex-1">
-                  Cancel
-                </Link>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                onClick={() => router.push("/supplier/products")}
+              >
+                Cancel
               </Button>
               <Button type="submit" disabled={loading} className="flex-1">
                 {loading ? (
