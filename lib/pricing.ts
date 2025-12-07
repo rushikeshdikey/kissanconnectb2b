@@ -3,13 +3,14 @@
  *
  * Handles all pricing calculations for the B2B marketplace:
  * - Indicative pricing with variance bands
- * - Subscription-based delivery fees
+ * - Dynamic delivery fees based on cart value and distance
  * - Final price calculation from mandi rates
  * - Credit validation
  */
 
 import { prisma } from "@/lib/db";
 import { PriceStatus } from "@prisma/client";
+import { calculateDeliveryFee as calculateDynamicDeliveryFee } from "@/lib/delivery-fee-calculator";
 
 // ============================================
 // TYPES
@@ -56,35 +57,13 @@ export interface DailyPriceInfo {
 // ============================================
 
 /**
- * Calculate delivery fee based on vendor's subscription plan
+ * @deprecated Use delivery-fee-calculator.ts for per-supplier dynamic delivery fees
+ * This function is no longer used as we calculate fees per supplier based on cart value and distance
  */
 export async function calculateDeliveryFee(vendorId: string): Promise<number> {
-  const vendor = await prisma.vendor.findUnique({
-    where: { id: vendorId },
-    include: {
-      SubscriptionPlan: true,
-    },
-  });
-
-  if (!vendor) {
-    throw new Error("Vendor not found");
-  }
-
-  // Check if subscription is valid
-  const now = new Date();
-  const hasValidSubscription =
-    vendor.subscriptionValidTill &&
-    vendor.subscriptionValidTill > now;
-
-  // If no valid subscription, use FREE plan
-  if (!hasValidSubscription || !vendor.SubscriptionPlan) {
-    const freePlan = await prisma.subscriptionPlan.findFirst({
-      where: { code: "FREE" },
-    });
-    return freePlan?.deliveryFee || 2900; // Default ₹29
-  }
-
-  return vendor.SubscriptionPlan.deliveryFee;
+  throw new Error(
+    "calculateDeliveryFee is deprecated. Use /api/delivery-fee endpoint for dynamic per-supplier delivery fees."
+  );
 }
 
 // ============================================
@@ -156,6 +135,7 @@ export async function getDailyProductPrice(
 /**
  * Calculate indicative prices for order items
  * This is called when vendor places an order
+ * Note: Delivery fee is now calculated per supplier in checkout, not here
  */
 export async function calculateIndicativePrices(
   items: Array<{
@@ -165,7 +145,9 @@ export async function calculateIndicativePrices(
   vendorId: string,
   orderDate: Date = new Date()
 ): Promise<PricingResult> {
-  const deliveryFee = await calculateDeliveryFee(vendorId);
+  // Delivery fee is now calculated per supplier based on cart value + distance
+  // This is done in the checkout flow, not during price calculation
+  const deliveryFee = 0; // Will be calculated per supplier in checkout
 
   const pricedItems = await Promise.all(
     items.map(async (item) => {
@@ -452,97 +434,15 @@ export async function validateCreditOrder(
 }
 
 // ============================================
-// SUBSCRIPTION HELPERS
+// REMOVED: SUBSCRIPTION HELPERS
 // ============================================
 
 /**
- * Get vendor's current active subscription plan
+ * Subscription system has been removed in favor of dynamic delivery fees.
+ * Delivery fees are now calculated per supplier based on:
+ * - Cart value
+ * - Distance from supplier to delivery location
+ *
+ * See: /lib/delivery-fee-calculator.ts
+ * API: /api/delivery-fee
  */
-export async function getVendorSubscription(vendorId: string) {
-  const vendor = await prisma.vendor.findUnique({
-    where: { id: vendorId },
-    include: {
-      SubscriptionPlan: true,
-    },
-  });
-
-  if (!vendor) {
-    return null;
-  }
-
-  // Check if subscription is valid
-  const now = new Date();
-  const isValid = vendor.subscriptionValidTill && vendor.subscriptionValidTill > now;
-
-  if (!isValid) {
-    // Return FREE plan if subscription expired
-    const freePlan = await prisma.subscriptionPlan.findFirst({
-      where: { code: "FREE" },
-    });
-    return {
-      plan: freePlan,
-      isExpired: true,
-      validTill: vendor.subscriptionValidTill,
-    };
-  }
-
-  return {
-    plan: vendor.SubscriptionPlan,
-    isExpired: false,
-    validTill: vendor.subscriptionValidTill,
-  };
-}
-
-/**
- * Calculate potential savings if vendor upgrades subscription
- */
-export async function calculateSubscriptionSavings(
-  vendorId: string,
-  targetPlanCode: string,
-  estimatedMonthlyOrders: number = 20
-) {
-  const currentSub = await getVendorSubscription(vendorId);
-  const targetPlan = await prisma.subscriptionPlan.findUnique({
-    where: { code: targetPlanCode },
-  });
-
-  if (!currentSub || !targetPlan) {
-    return null;
-  }
-
-  const currentPlan = currentSub.plan;
-  if (!currentPlan) {
-    return null;
-  }
-
-  // Calculate monthly costs
-  const currentMonthlyCost =
-    currentPlan.monthlyPrice +
-    (currentPlan.deliveryFee * estimatedMonthlyOrders);
-
-  const targetMonthlyCost =
-    targetPlan.monthlyPrice +
-    (targetPlan.deliveryFee * estimatedMonthlyOrders);
-
-  const monthlySavings = currentMonthlyCost - targetMonthlyCost;
-
-  return {
-    currentPlan: {
-      name: currentPlan.name,
-      monthlyCost: currentMonthlyCost,
-      monthlyFee: currentPlan.monthlyPrice,
-      deliveryFeePerOrder: currentPlan.deliveryFee,
-    },
-    targetPlan: {
-      name: targetPlan.name,
-      monthlyCost: targetMonthlyCost,
-      monthlyFee: targetPlan.monthlyPrice,
-      deliveryFeePerOrder: targetPlan.deliveryFee,
-    },
-    monthlySavings,
-    yearlySavings: monthlySavings * 12,
-    breakEvenOrders: monthlySavings > 0
-      ? Math.ceil(targetPlan.monthlyPrice / (currentPlan.deliveryFee - targetPlan.deliveryFee || 1))
-      : null,
-  };
-}
