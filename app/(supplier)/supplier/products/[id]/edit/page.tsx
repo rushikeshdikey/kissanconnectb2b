@@ -153,7 +153,7 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
           unit: formData.unit,
           minimumOrder: parseInt(formData.minimumOrder),
           stockQuantity: parseInt(formData.stockQuantity),
-          grade: formData.grade || null,
+          grade: formData.grade === "none" ? null : formData.grade || null,
           origin: formData.origin || null,
           searchTerms: [
             formData.name.toLowerCase(),
@@ -375,7 +375,7 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
                       <SelectValue placeholder="Select grade" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">None</SelectItem>
+                      <SelectItem value="none">None</SelectItem>
                       <SelectItem value="A">A</SelectItem>
                       <SelectItem value="B">B</SelectItem>
                       <SelectItem value="C">C</SelectItem>
