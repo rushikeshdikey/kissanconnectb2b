@@ -191,12 +191,12 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       <div>
-        <Link href="/supplier/products">
-          <Button variant="ghost" size="sm">
+        <Button variant="ghost" size="sm" asChild>
+          <Link href="/supplier/products">
             <ArrowLeft className="h-4 w-4 mr-2" />
             Back to Products
-          </Button>
-        </Link>
+          </Link>
+        </Button>
       </div>
 
       <Card>
@@ -396,11 +396,11 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
             </div>
 
             <div className="flex gap-4 pt-4">
-              <Link href="/supplier/products" className="flex-1">
-                <Button type="button" variant="outline" className="w-full">
+              <Button type="button" variant="outline" className="w-full" asChild>
+                <Link href="/supplier/products" className="flex-1">
                   Cancel
-                </Button>
-              </Link>
+                </Link>
+              </Button>
               <Button type="submit" disabled={loading} className="flex-1">
                 {loading ? (
                   <>
