@@ -44,8 +44,36 @@ export default function CartPage() {
   }, [items]);
 
   const handleCheckout = () => {
+    // Check if all suppliers meet minimum order value
+    const suppliersNotMeetingMinimum = itemsBySupplier.filter(
+      group => group.subtotal < group.supplier.minOrderValue
+    );
+
+    if (suppliersNotMeetingMinimum.length > 0) {
+      const supplierNames = suppliersNotMeetingMinimum
+        .map(g => g.supplier.businessName)
+        .join(", ");
+
+      // Scroll to the first supplier that doesn't meet minimum
+      const firstSupplierCard = document.getElementById(
+        `supplier-${suppliersNotMeetingMinimum[0].supplier.id}`
+      );
+      if (firstSupplierCard) {
+        firstSupplierCard.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+
+      return;
+    }
+
     router.push("/checkout");
   };
+
+  // Check if all suppliers meet minimum order value
+  const allSuppliersMetMinimum = useMemo(() => {
+    return itemsBySupplier.every(
+      group => group.subtotal >= group.supplier.minOrderValue
+    );
+  }, [itemsBySupplier]);
 
   if (items.length === 0) {
     return (
@@ -96,7 +124,11 @@ export default function CartPage() {
               const meetsMinOrder = supplierGroup.subtotal >= supplierGroup.supplier.minOrderValue;
 
               return (
-                <Card key={supplierGroup.supplier.id} className="border-2">
+                <Card
+                  key={supplierGroup.supplier.id}
+                  id={`supplier-${supplierGroup.supplier.id}`}
+                  className="border-2 scroll-mt-24"
+                >
                   {/* Supplier Header */}
                   <div className="bg-gray-50 px-4 py-3 border-b">
                     <div className="flex items-start justify-between">
@@ -259,15 +291,27 @@ export default function CartPage() {
 
                 <Button
                   onClick={handleCheckout}
+                  disabled={!allSuppliersMetMinimum}
                   className="w-full h-12 text-lg"
                   size="lg"
                 >
                   Proceed to Checkout
                 </Button>
 
-                <p className="text-xs text-gray-500 text-center mt-4">
-                  Delivery charges will be calculated based on your location
-                </p>
+                {!allSuppliersMetMinimum && (
+                  <div className="flex items-start gap-2 mt-3 p-3 bg-amber-50 border border-amber-200 rounded-lg">
+                    <AlertCircle className="h-4 w-4 text-amber-600 flex-shrink-0 mt-0.5" />
+                    <p className="text-xs text-amber-800">
+                      Please meet minimum order values for all suppliers to proceed to checkout.
+                    </p>
+                  </div>
+                )}
+
+                {allSuppliersMetMinimum && (
+                  <p className="text-xs text-gray-500 text-center mt-4">
+                    Delivery charges will be calculated based on your location
+                  </p>
+                )}
               </CardContent>
             </Card>
           </div>
