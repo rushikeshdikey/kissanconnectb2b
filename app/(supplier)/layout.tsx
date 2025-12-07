@@ -10,6 +10,7 @@ import {
   Package,
   ShoppingBag,
   BarChart3,
+  DollarSign,
   LogOut,
   Menu
 } from "lucide-react";
@@ -98,6 +99,14 @@ export default function SupplierLayout({ children }: { children: React.ReactNode
               <BarChart3 className="h-5 w-5" />
               <span>Analytics</span>
             </Link>
+
+            <Link
+              href="/supplier/pricing"
+              className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-gray-100 text-gray-700 hover:text-green-700 transition-colors"
+            >
+              <DollarSign className="h-5 w-5" />
+              <span>Pricing</span>
+            </Link>
           </nav>
         </aside>
 
@@ -109,7 +118,7 @@ export default function SupplierLayout({ children }: { children: React.ReactNode
 
       {/* Mobile Navigation */}
       <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t z-50">
-        <div className="grid grid-cols-4 gap-1">
+        <div className="grid grid-cols-5 gap-1">
           <Link
             href="/supplier/dashboard"
             className="flex flex-col items-center justify-center py-3 text-gray-600 hover:text-green-700"
@@ -140,6 +149,14 @@ export default function SupplierLayout({ children }: { children: React.ReactNode
           >
             <BarChart3 className="h-5 w-5" />
             <span className="text-xs mt-1">Analytics</span>
+          </Link>
+
+          <Link
+            href="/supplier/pricing"
+            className="flex flex-col items-center justify-center py-3 text-gray-600 hover:text-green-700"
+          >
+            <DollarSign className="h-5 w-5" />
+            <span className="text-xs mt-1">Pricing</span>
           </Link>
         </div>
       </nav>
