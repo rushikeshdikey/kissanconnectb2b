@@ -110,7 +110,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   const getTotalItems = () => {
-    return items.reduce((total, item) => total + item.quantity, 0);
+    return items.length; // Return number of unique products, not total quantity
   };
 
   const getTotalPrice = () => {
