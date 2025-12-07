@@ -73,9 +73,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
       try {
         localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
         localStorage.setItem(CART_TIMESTAMP_KEY, Date.now().toString());
-
-        // Dispatch custom event for other tabs
-        window.dispatchEvent(new Event("cart-updated"));
       } catch (error) {
         console.error("Failed to save cart:", error);
         toast.error("Failed to save cart. Please try again.");
@@ -96,24 +93,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
       }
     };
 
-    const handleCartUpdate = () => {
-      try {
-        const savedCart = localStorage.getItem(CART_STORAGE_KEY);
-        if (savedCart) {
-          const newCart = JSON.parse(savedCart);
-          setItems(newCart);
-        }
-      } catch (error) {
-        console.error("Failed to sync cart:", error);
-      }
-    };
-
+    // Only listen to storage events from OTHER tabs
+    // The "storage" event only fires in other tabs, not the current one
     window.addEventListener("storage", handleStorageChange);
-    window.addEventListener("cart-updated", handleCartUpdate);
 
     return () => {
       window.removeEventListener("storage", handleStorageChange);
-      window.removeEventListener("cart-updated", handleCartUpdate);
     };
   }, []);
 
