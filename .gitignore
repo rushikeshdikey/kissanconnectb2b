@@ -55,4 +55,5 @@ next-env.d.ts
 
 # environment variables
 /kissanconnectb2b/.env.local
-.env.local
+.env.local/public/uploads/*
+!public/uploads/.gitkeep

@@ -14,9 +14,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { ArrowLeft, Loader2, Upload, X } from "lucide-react";
 import Link from "next/link";
 import toast from "react-hot-toast";
+import Image from "next/image";
 
 interface Category {
   id: string;
@@ -28,6 +29,7 @@ export default function AddProductPage() {
   const router = useRouter();
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     nameHindi: "",
@@ -65,6 +67,55 @@ export default function AddProductPage() {
       ...formData,
       [e.target.name]: e.target.value,
     });
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please upload an image file");
+      return;
+    }
+
+    // Validate file size (5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image must be less than 5MB");
+      return;
+    }
+
+    try {
+      setUploading(true);
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || "Upload failed");
+      }
+
+      setFormData(prev => ({ ...prev, image: data.url }));
+      toast.success("Image uploaded successfully!");
+    } catch (error: any) {
+      console.error("Upload error:", error);
+      toast.error(error.message || "Failed to upload image");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const clearImage = () => {
+    setFormData(prev => ({
+      ...prev,
+      image: "https://placehold.co/400x400/22c55e/white?text=Product"
+    }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -206,17 +257,77 @@ export default function AddProductPage() {
                 </Select>
               </div>
 
-              <div>
-                <Label htmlFor="image">Image URL</Label>
-                <Input
-                  id="image"
-                  name="image"
-                  value={formData.image}
-                  onChange={handleInputChange}
-                  placeholder="https://..."
-                />
-                <p className="text-xs text-gray-500 mt-1">
-                  Leave empty to use default image
+              <div className="space-y-3">
+                <Label>Product Image</Label>
+
+                {/* Image Preview */}
+                {formData.image && (
+                  <div className="relative w-40 h-40 rounded-lg overflow-hidden border">
+                    <Image
+                      src={formData.image}
+                      alt="Product preview"
+                      fill
+                      className="object-cover"
+                    />
+                    {!formData.image.includes("placehold.co") && (
+                      <button
+                        type="button"
+                        onClick={clearImage}
+                        className="absolute top-2 right-2 p-1 bg-red-500 text-white rounded-full hover:bg-red-600"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {/* Upload Button */}
+                <div className="flex gap-2">
+                  <label
+                    htmlFor="file-upload"
+                    className={`flex items-center gap-2 px-4 py-2 border rounded-md cursor-pointer hover:bg-gray-50 ${
+                      uploading ? "opacity-50 cursor-not-allowed" : ""
+                    }`}
+                  >
+                    {uploading ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        Uploading...
+                      </>
+                    ) : (
+                      <>
+                        <Upload className="h-4 w-4" />
+                        Upload Image
+                      </>
+                    )}
+                  </label>
+                  <input
+                    id="file-upload"
+                    type="file"
+                    accept="image/*"
+                    onChange={handleFileUpload}
+                    disabled={uploading}
+                    className="hidden"
+                  />
+                </div>
+
+                {/* URL Input */}
+                <div>
+                  <Label htmlFor="image" className="text-sm text-gray-600">
+                    Or paste image URL
+                  </Label>
+                  <Input
+                    id="image"
+                    name="image"
+                    value={formData.image}
+                    onChange={handleInputChange}
+                    placeholder="https://..."
+                    className="mt-1"
+                  />
+                </div>
+
+                <p className="text-xs text-gray-500">
+                  Supported formats: JPG, PNG, WEBP (Max 5MB)
                 </p>
               </div>
             </div>

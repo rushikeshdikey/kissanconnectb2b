@@ -23,16 +23,13 @@ export async function GET() {
         deliveryFee: true,
         features: true,
         isPriority: true,
-        isActive: true,
+        description: true,
       },
     });
 
-    // Filter only active plans
-    const activePlans = plans.filter(plan => plan.isActive);
-
     return NextResponse.json({
-      plans: activePlans,
-      count: activePlans.length,
+      plans,
+      count: plans.length,
     });
 
   } catch (error: any) {

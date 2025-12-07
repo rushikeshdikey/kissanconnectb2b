@@ -18,7 +18,7 @@ interface SubscriptionPlan {
   deliveryFee: number;
   features: string[];
   isPriority: boolean;
-  isActive: boolean;
+  description?: string;
 }
 
 interface VendorSubscription {
