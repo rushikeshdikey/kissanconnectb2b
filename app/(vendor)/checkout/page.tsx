@@ -30,15 +30,13 @@ import { validatePincodeForCity, getCityFromPincode, getPincodesForCity } from "
 
 type CheckoutStep = "delivery" | "payment" | "review";
 
-interface VendorSubscription {
-  plan: {
-    name: string;
-    code: string;
-    deliveryFee: number;
-    monthlyPrice: number;
-  } | null;
-  isExpired: boolean;
-  validTill: Date | null;
+interface DeliveryFeeBreakdown {
+  baseRate: number;
+  distanceFee: number;
+  volumeDiscount: number;
+  totalFee: number;
+  distance: number;
+  freeDeliveryThreshold: number;
 }
 
 interface VendorCredit {
@@ -56,9 +54,9 @@ export default function CheckoutPage() {
   const [currentStep, setCurrentStep] = useState<CheckoutStep>("delivery");
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
   const [serverErrors, setServerErrors] = useState<string[]>([]);
-  const [vendorSubscription, setVendorSubscription] = useState<VendorSubscription | null>(null);
+  const [deliveryFees, setDeliveryFees] = useState<Record<string, DeliveryFeeBreakdown>>({});
   const [vendorCredit, setVendorCredit] = useState<VendorCredit | null>(null);
-  const [loadingSubscription, setLoadingSubscription] = useState(true);
+  const [loadingDeliveryFees, setLoadingDeliveryFees] = useState(true);
 
   const [formData, setFormData] = useState({
     deliveryAddress: "",
@@ -89,27 +87,94 @@ export default function CheckoutPage() {
     }
   }, []);
 
-  // Fetch vendor subscription and credit information
+  // Calculate delivery fees for each supplier
   useEffect(() => {
-    async function fetchVendorInfo() {
+    async function calculateDeliveryFees() {
+      setLoadingDeliveryFees(true);
       try {
-        const res = await fetch("/api/vendor/subscription");
+        // Group items by supplier
+        const supplierGroups = items.reduce((acc, item) => {
+          const supplierId = item.product.supplier.id;
+          if (!acc[supplierId]) {
+            acc[supplierId] = {
+              supplierId,
+              items: [],
+              subtotal: 0,
+            };
+          }
+          acc[supplierId].items.push(item);
+          acc[supplierId].subtotal += item.product.basePrice * item.quantity;
+          return acc;
+        }, {} as Record<string, { supplierId: string; items: any[]; subtotal: number }>);
+
+        // Calculate delivery fee for each supplier
+        const fees: Record<string, DeliveryFeeBreakdown> = {};
+
+        for (const group of Object.values(supplierGroups)) {
+          try {
+            const res = await fetch("/api/delivery-fee", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                cartValue: group.subtotal,
+                supplierId: group.supplierId,
+                deliveryLat: null, // TODO: Add geocoding when address is entered
+                deliveryLng: null,
+              }),
+            });
+
+            if (res.ok) {
+              const data = await res.json();
+              fees[group.supplierId] = data.breakdown;
+            }
+          } catch (error) {
+            console.error(`Failed to calculate delivery fee for supplier ${group.supplierId}:`, error);
+          }
+        }
+
+        setDeliveryFees(fees);
+      } catch (error) {
+        console.error("Failed to calculate delivery fees:", error);
+      } finally {
+        setLoadingDeliveryFees(false);
+      }
+    }
+
+    if (items.length > 0) {
+      calculateDeliveryFees();
+    } else {
+      setLoadingDeliveryFees(false);
+    }
+  }, [items]);
+
+  // Fetch vendor credit information
+  useEffect(() => {
+    async function fetchVendorCredit() {
+      try {
+        const res = await fetch("/api/vendor/credit");
         if (res.ok) {
           const data = await res.json();
-          setVendorSubscription(data.subscription);
           setVendorCredit(data.credit);
         }
       } catch (error) {
-        console.error("Failed to fetch vendor subscription:", error);
-      } finally {
-        setLoadingSubscription(false);
+        console.error("Failed to fetch vendor credit:", error);
       }
     }
 
     if (session?.user?.id) {
-      fetchVendorInfo();
+      fetchVendorCredit();
     }
   }, [session]);
+
+  // Helper function to calculate total delivery fees
+  const getTotalDeliveryFee = () => {
+    return Object.values(deliveryFees).reduce((total, fee) => total + fee.totalFee, 0);
+  };
+
+  // Helper function to get grand total (cart + delivery)
+  const getGrandTotal = () => {
+    return getTotalPrice() + getTotalDeliveryFee();
+  };
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -190,20 +255,8 @@ export default function CheckoutPage() {
       errors.contactPhone = "Please enter a valid 10-digit phone number";
     }
 
-    // Validate delivery location matches products
-    if (items.length > 0 && formData.deliveryCity) {
-      const selectedLocation = localStorage.getItem("vendorDeliveryLocation");
-      if (selectedLocation) {
-        try {
-          const location = JSON.parse(selectedLocation);
-          if (location.city && formData.deliveryCity.toLowerCase() !== location.city.toLowerCase()) {
-            errors.deliveryCity = `Please change your delivery location to ${formData.deliveryCity} in the header, or deliver to ${location.city}`;
-          }
-        } catch (e) {
-          console.error("Failed to parse location:", e);
-        }
-      }
-    }
+    // Note: Removed strict city validation - vendors can deliver to any valid address
+    // Server-side validation will check if suppliers can deliver to this location
 
     setValidationErrors(errors);
 
@@ -735,11 +788,11 @@ export default function CheckoutPage() {
                         </div>
                       </div>
 
-                      {vendorCredit.availableCredit < (getTotalPrice() + (vendorSubscription?.plan?.deliveryFee || 0)) && (
+                      {vendorCredit.availableCredit < getGrandTotal() && (
                         <div className="bg-red-50 border border-red-200 rounded-lg p-4">
                           <p className="text-sm text-red-800">
                             <strong>Warning:</strong> Insufficient credit available for this order.
-                            Available: {formatPrice(vendorCredit.availableCredit)}, Required: {formatPrice(getTotalPrice() + (vendorSubscription?.plan?.deliveryFee || 0))}
+                            Available: {formatPrice(vendorCredit.availableCredit)}, Required: {formatPrice(getGrandTotal())}
                           </p>
                         </div>
                       )}
@@ -876,7 +929,7 @@ export default function CheckoutPage() {
                 <CardTitle>Order Summary</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                {loadingSubscription ? (
+                {loadingDeliveryFees ? (
                   <div className="space-y-2 animate-pulse">
                     <div className="h-4 bg-gray-200 rounded w-full"></div>
                     <div className="h-4 bg-gray-200 rounded w-3/4"></div>
@@ -888,23 +941,21 @@ export default function CheckoutPage() {
                       <span className="font-medium">{formatPrice(getTotalPrice())}</span>
                     </div>
 
-                    {vendorSubscription?.plan && (
-                      <>
-                        <div className="flex justify-between text-sm">
-                          <div className="flex flex-col">
-                            <span className="text-gray-600">Delivery Charges</span>
-                            <span className="text-xs text-gray-500">
-                              {vendorSubscription.plan.name}
-                            </span>
-                          </div>
-                          {vendorSubscription.plan.deliveryFee === 0 ? (
-                            <span className="text-green-600 font-medium">FREE</span>
-                          ) : (
-                            <span className="font-medium">{formatPrice(vendorSubscription.plan.deliveryFee)}</span>
-                          )}
-                        </div>
-                      </>
-                    )}
+                    <div className="flex justify-between text-sm">
+                      <div className="flex flex-col">
+                        <span className="text-gray-600">Delivery Charges</span>
+                        {getTotalDeliveryFee() === 0 && (
+                          <span className="text-xs text-green-600">
+                            Orders over ₹2000 get FREE delivery
+                          </span>
+                        )}
+                      </div>
+                      {getTotalDeliveryFee() === 0 ? (
+                        <span className="text-green-600 font-medium">FREE</span>
+                      ) : (
+                        <span className="font-medium">{formatPrice(getTotalDeliveryFee())}</span>
+                      )}
+                    </div>
 
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600">GST (Included)</span>
@@ -915,7 +966,7 @@ export default function CheckoutPage() {
                       <div className="flex justify-between items-baseline">
                         <span className="text-lg font-bold">Indicative Total</span>
                         <span className="text-2xl font-bold text-green-700">
-                          {formatPrice(getTotalPrice() + (vendorSubscription?.plan?.deliveryFee || 0))}
+                          {formatPrice(getGrandTotal())}
                         </span>
                       </div>
                       <p className="text-xs text-amber-600 mt-1 flex items-center gap-1">
@@ -929,31 +980,26 @@ export default function CheckoutPage() {
                 <div className="border-t pt-4">
                   <div className="flex items-start gap-2 text-sm text-gray-600">
                     <Clock className="h-4 w-4 mt-0.5 flex-shrink-0" />
-                    <p>Delivery: Tomorrow, 5-8 AM</p>
+                    <p>Delivery: Tomorrow, {formData.deliverySlot}</p>
                   </div>
                 </div>
 
-                {vendorSubscription?.plan?.deliveryFee === 0 && (
+                {getTotalDeliveryFee() === 0 && !loadingDeliveryFees && (
                   <div className="bg-green-50 border border-green-200 rounded-lg p-3">
                     <p className="text-xs text-green-800">
-                      🎉 You&apos;re getting FREE delivery with your {vendorSubscription.plan.name}!
+                      🎉 You&apos;re getting FREE delivery on this order!
                     </p>
                   </div>
                 )}
 
-                {vendorSubscription?.plan?.code === "FREE" && (
+                {getTotalPrice() < 200000 && getTotalPrice() >= 150000 && (
                   <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
                     <p className="text-xs font-semibold text-blue-900 mb-1">
-                      💡 Save on delivery fees
+                      💡 Almost there!
                     </p>
-                    <p className="text-xs text-blue-700 mb-2">
-                      Upgrade to Standard plan and pay only ₹12 per delivery
+                    <p className="text-xs text-blue-700">
+                      Add {formatPrice(200000 - getTotalPrice())} more to get FREE delivery
                     </p>
-                    <Link href="/vendor/subscription">
-                      <Button variant="outline" size="sm" className="w-full text-xs">
-                        View Plans
-                      </Button>
-                    </Link>
                   </div>
                 )}
               </CardContent>

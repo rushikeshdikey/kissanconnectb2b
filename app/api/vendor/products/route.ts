@@ -95,6 +95,11 @@ export async function GET(req: NextRequest) {
     const maxPrice = searchParams.get("maxPrice");
     const inStock = searchParams.get("inStock");
 
+    // Pagination parameters
+    const page = parseInt(searchParams.get("page") || "1");
+    const limit = parseInt(searchParams.get("limit") || "20");
+    const skip = (page - 1) * limit;
+
     // Build query filters
     const where: any = {
       supplierId: { in: serviceableSupplierIds },
@@ -124,7 +129,10 @@ export async function GET(req: NextRequest) {
       where.stockQuantity = { gt: 0 };
     }
 
-    // Fetch products
+    // Get total count for pagination
+    const totalCount = await prisma.product.count({ where });
+
+    // Fetch products with pagination
     const products = await prisma.product.findMany({
       where,
       include: {
@@ -151,7 +159,8 @@ export async function GET(req: NextRequest) {
         { isInStock: "desc" },
         { createdAt: "desc" },
       ],
-      take: 100, // Limit for performance
+      skip,
+      take: limit,
     });
 
     console.log(`Returning ${products.length} products for vendor`);
@@ -199,6 +208,13 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({
       products: enrichedProducts,
+      pagination: {
+        page,
+        limit,
+        total: totalCount,
+        totalPages: Math.ceil(totalCount / limit),
+        hasMore: skip + products.length < totalCount,
+      },
       serviceableSuppliers: serviceableSupplierIds.length,
       currentLocation: {
         city: locationCity,

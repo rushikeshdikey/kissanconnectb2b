@@ -8,7 +8,7 @@ datasource db {
 }
 
 model Account {
-  id String  @id @default(cuid())
+  id                String  @id @default(cuid())
   userId            String
   type              String
   provider          String
@@ -50,7 +50,7 @@ model Category {
   sortOrder   Int       @default(0)
   isActive    Boolean   @default(true)
   createdAt   DateTime  @default(now())
-  updatedAt         DateTime      @updatedAt
+  updatedAt   DateTime  @updatedAt
   Product     Product[]
 
   @@index([isActive])
@@ -111,64 +111,64 @@ model Notification {
 }
 
 model Order {
-  id                String        @id @default(cuid())
-  orderNumber       String        @unique
-  vendorId          String
-  supplierId        String
+  id          String @id @default(cuid())
+  orderNumber String @unique
+  vendorId    String
+  supplierId  String
 
   // Existing pricing (kept for backward compatibility)
-  subtotal          Int
-  deliveryFee       Int           @default(0)
-  discount          Int           @default(0)
-  tax               Int           @default(0)
-  total             Int
+  subtotal    Int
+  deliveryFee Int @default(0)
+  discount    Int @default(0)
+  tax         Int @default(0)
+  total       Int
 
   // NEW: Indicative pricing (set at order creation)
-  priceStatus           PriceStatus @default(PENDING)
-  indicativeSubtotal    Int?        // in paise
-  indicativeTotal       Int?        // in paise
+  priceStatus        PriceStatus @default(PENDING)
+  indicativeSubtotal Int? // in paise
+  indicativeTotal    Int? // in paise
 
   // NEW: Final pricing (set after price finalization at 3:30 AM)
-  finalSubtotal         Int?        // in paise
-  finalTotal            Int?        // in paise
+  finalSubtotal Int? // in paise
+  finalTotal    Int? // in paise
 
   // NEW: Delivery fee from subscription plan
-  deliveryFeeApplied    Int         @default(0) // in paise
+  deliveryFeeApplied Int @default(0) // in paise
 
-  deliveryAddress   Json
-  deliverySlot      DateTime
-  deliveryNotes     String?
-  status            OrderStatus   @default(PENDING)
-  paymentMethod     PaymentMethod
-  paymentStatus     PaymentStatus @default(PENDING)
-  paidAt            DateTime?
-  dueDate           DateTime?
-  razorpayOrderId   String?
-  razorpayPaymentId String?
-  confirmedAt       DateTime?
-  packedAt          DateTime?
-  dispatchedAt      DateTime?
-  deliveredAt       DateTime?
-  deliveryProof     String?
-  deliveryPersonName String?
-  deliveryPersonPhone String?
-  vehicleNumber     String?
+  deliveryAddress       Json
+  deliverySlot          DateTime
+  deliveryNotes         String?
+  status                OrderStatus   @default(PENDING)
+  paymentMethod         PaymentMethod
+  paymentStatus         PaymentStatus @default(PENDING)
+  paidAt                DateTime?
+  dueDate               DateTime?
+  razorpayOrderId       String?
+  razorpayPaymentId     String?
+  confirmedAt           DateTime?
+  packedAt              DateTime?
+  dispatchedAt          DateTime?
+  deliveredAt           DateTime?
+  deliveryProof         String?
+  deliveryPersonName    String?
+  deliveryPersonPhone   String?
+  vehicleNumber         String?
   estimatedDeliveryTime DateTime?
-  actualDeliveryTime DateTime?
-  trackingNotes     String?
+  actualDeliveryTime    DateTime?
+  trackingNotes         String?
 
   // NEW: Pricing finalization timestamp
-  pricingFinalizedAt    DateTime?
+  pricingFinalizedAt DateTime?
 
-  rating            Int?
-  feedback          String?
-  hasIssue          Boolean       @default(false)
-  issueDetails      String?
-  createdAt         DateTime      @default(now())
-  updatedAt         DateTime      @updatedAt
-  Supplier          Supplier      @relation(fields: [supplierId], references: [id])
-  Vendor            Vendor        @relation(fields: [vendorId], references: [id])
-  OrderItem         OrderItem[]
+  rating       Int?
+  feedback     String?
+  hasIssue     Boolean     @default(false)
+  issueDetails String?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  Supplier     Supplier    @relation(fields: [supplierId], references: [id])
+  Vendor       Vendor      @relation(fields: [vendorId], references: [id])
+  OrderItem    OrderItem[]
 
   @@index([createdAt])
   @@index([deliverySlot])
@@ -178,42 +178,45 @@ model Order {
   @@index([vendorId])
   @@index([priceStatus])
   @@index([pricingFinalizedAt])
+  @@index([vendorId, status, createdAt]) // Vendor orders listing
+  @@index([supplierId, status, createdAt]) // Supplier orders listing
+  @@index([vendorId, paymentStatus]) // Payment tracking
 }
 
 model OrderItem {
-  id String  @id @default(cuid())
-  orderId      String
-  productId    String
-  quantity     Int
-  unit         Unit
+  id        String @id @default(cuid())
+  orderId   String
+  productId String
+  quantity  Int
+  unit      Unit
 
   // Existing pricing (kept for backward compatibility)
   pricePerUnit Int
-  discount     Int     @default(0)
+  discount     Int @default(0)
   total        Int
 
   // NEW: Indicative pricing (from Product.basePrice or DailyProductPrice)
-  indicativePricePerUnit Int?     // in paise
-  indicativeSubtotal     Int?     // in paise
+  indicativePricePerUnit Int? // in paise
+  indicativeSubtotal     Int? // in paise
 
   // NEW: Final pricing (after mandi rates)
-  finalPricePerUnit      Int?     // in paise
-  finalSubtotal          Int?     // in paise
+  finalPricePerUnit Int? // in paise
+  finalSubtotal     Int? // in paise
 
   // NEW: Variance tracking
-  varianceApplied        Int?     // actual variance in paise (can be negative)
+  varianceApplied Int? // actual variance in paise (can be negative)
 
-  hasIssue     Boolean @default(false)
-  issueType    String?
-  Order        Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  Product      Product @relation(fields: [productId], references: [id])
+  hasIssue  Boolean @default(false)
+  issueType String?
+  Order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  Product   Product @relation(fields: [productId], references: [id])
 
   @@index([orderId])
   @@index([productId])
 }
 
 model Product {
-  id               String            @id @default(cuid())
+  id               String              @id @default(cuid())
   name             String
   nameHindi        String
   nameLocal        String?
@@ -223,22 +226,22 @@ model Product {
   image            String
   images           String[]
   basePrice        Int
-  unit             Unit              @default(KG)
-  minimumOrder     Int               @default(1)
-  stockQuantity    Int               @default(0)
-  isInStock        Boolean           @default(true)
+  unit             Unit                @default(KG)
+  minimumOrder     Int                 @default(1)
+  stockQuantity    Int                 @default(0)
+  isInStock        Boolean             @default(true)
   grade            Grade?
   origin           String?
   supplierId       String
   searchTerms      String[]
-  isActive         Boolean           @default(true)
-  createdAt        DateTime          @default(now())
-  updatedAt         DateTime      @updatedAt
+  isActive         Boolean             @default(true)
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
   Favorite         Favorite[]
   OrderItem        OrderItem[]
   BulkPricing      BulkPricing[]
-  Category         Category          @relation(fields: [categoryId], references: [id])
-  Supplier         Supplier          @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  Category         Category            @relation(fields: [categoryId], references: [id])
+  Supplier         Supplier            @relation(fields: [supplierId], references: [id], onDelete: Cascade)
   ProductAnalytics ProductAnalytics?
   PriceHistory     PriceHistory[]
   PriceAlert       PriceAlert[]
@@ -249,6 +252,9 @@ model Product {
   @@index([isInStock])
   @@index([slug])
   @@index([supplierId])
+  @@index([supplierId, isActive, isInStock]) // Composite index for common product queries
+  @@index([categoryId, isActive]) // Category browsing
+  @@index([basePrice]) // Price filtering
 }
 
 model BulkPricing {
@@ -279,7 +285,7 @@ model ProductAnalytics {
   conversionRate    Float     @default(0)
   lastOrderedAt     DateTime?
   trendingScore     Float     @default(0)
-  updatedAt         DateTime      @updatedAt
+  updatedAt         DateTime  @updatedAt
   Product           Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   @@index([totalRevenue])
@@ -313,7 +319,7 @@ model Supplier {
   isVerified        Boolean            @default(false)
   isActive          Boolean            @default(true)
   createdAt         DateTime           @default(now())
-  updatedAt         DateTime      @updatedAt
+  updatedAt         DateTime           @updatedAt
   Order             Order[]
   Product           Product[]
   Mandi             Mandi?             @relation(fields: [mandiId], references: [id])
@@ -338,7 +344,7 @@ model SupplierAnalytics {
   averageOrderValue  Int      @default(0)
   onTimeDeliveryRate Float    @default(100)
   topSellingProducts String[]
-  updatedAt         DateTime      @updatedAt
+  updatedAt          DateTime @updatedAt
   Supplier           Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
 }
 
@@ -353,7 +359,7 @@ model User {
   password      String?
   role          UserRole  @default(VENDOR)
   createdAt     DateTime  @default(now())
-  updatedAt         DateTime      @updatedAt
+  updatedAt     DateTime  @updatedAt
   accounts      Account[]
   sessions      Session[]
   Supplier      Supplier?
@@ -364,54 +370,48 @@ model User {
 }
 
 model Vendor {
-  id              String           @id @default(cuid())
-  userId          String           @unique
-  businessName    String
-  businessType    BusinessType
-  gstNumber       String?
-  address         Json
-  latitude        Float?
-  longitude       Float?
-  city            String?
-  state           String?
-  pincode         String?
+  id           String       @id @default(cuid())
+  userId       String       @unique
+  businessName String
+  businessType BusinessType
+  gstNumber    String?
+  address      Json
+  latitude     Float?
+  longitude    Float?
+  city         String?
+  state        String?
+  pincode      String?
 
   // Existing credit fields (keeping for backward compatibility)
-  creditLimit     Int              @default(0)
-  creditUsed      Int              @default(0)
-  creditDays      Int              @default(7)
-  creditScore     Int              @default(50)
-
-  // NEW: Subscription fields
-  subscriptionPlanId    String?
-  subscriptionValidTill DateTime?
-  subscriptionStartedAt DateTime?
+  creditLimit Int @default(0)
+  creditUsed  Int @default(0)
+  creditDays  Int @default(7)
+  creditScore Int @default(50)
 
   // NEW: Enhanced credit fields for new model
-  hasCredit             Boolean  @default(false)
-  creditOutstanding     Int      @default(0) // in paise
-  creditSuspended       Boolean  @default(false)
-  creditApprovedAt      DateTime?
-  creditTerms           String?  // NET_7, NET_15, etc.
+  hasCredit         Boolean   @default(false)
+  creditOutstanding Int       @default(0) // in paise
+  creditSuspended   Boolean   @default(false)
+  creditApprovedAt  DateTime?
+  creditTerms       String? // NET_7, NET_15, etc.
 
-  isVerified      Boolean          @default(false)
-  isActive        Boolean          @default(true)
-  language        String           @default("hi")
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
+  isVerified Boolean  @default(false)
+  isActive   Boolean  @default(true)
+  language   String   @default("hi")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
   Favorite        Favorite[]
   Order           Order[]
   User            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   VendorAnalytics VendorAnalytics?
   PriceAlert      PriceAlert[]
-  SubscriptionPlan SubscriptionPlan? @relation(fields: [subscriptionPlanId], references: [id])
+  SavedAddress    SavedAddress[]
 
   @@index([businessType])
   @@index([isActive])
   @@index([city])
   @@index([pincode])
-  @@index([subscriptionPlanId])
   @@index([hasCredit])
 }
 
@@ -427,7 +427,7 @@ model VendorAnalytics {
   lastOrderDate     DateTime?
   creditUtilization Float     @default(0)
   paymentScore      Int       @default(100)
-  updatedAt         DateTime      @updatedAt
+  updatedAt         DateTime  @updatedAt
   Vendor            Vendor    @relation(fields: [vendorId], references: [id], onDelete: Cascade)
 
   @@index([orderFrequency])
@@ -474,19 +474,38 @@ model PriceAlert {
 }
 
 model ServiceableArea {
-  id          String   @id @default(cuid())
-  supplierId  String
-  city        String
-  pincode     String
-  area        String?
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  Supplier    Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  id         String   @id @default(cuid())
+  supplierId String
+  city       String
+  pincode    String
+  area       String?
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  Supplier   Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
 
   @@unique([supplierId, pincode])
   @@index([supplierId, city])
   @@index([pincode])
+}
+
+model SavedAddress {
+  id        String   @id @default(cuid())
+  vendorId  String
+  label     String // e.g., "Home", "Shop", "Warehouse"
+  address   String
+  city      String
+  state     String
+  pincode   String
+  latitude  Float?
+  longitude Float?
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  Vendor    Vendor   @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+
+  @@index([vendorId])
+  @@index([vendorId, isDefault])
 }
 
 enum ActivityType {
@@ -572,48 +591,25 @@ enum UserRole {
 }
 
 // ============================================
-// NEW: SUBSCRIPTION PLANS
-// ============================================
-
-model SubscriptionPlan {
-  id              String   @id @default(cuid())
-  name            String   @unique
-  code            String   @unique // FREE, STANDARD, PRO, BUSINESS
-  monthlyPrice    Int      // in paise
-  deliveryFee     Int      // in paise per delivery
-  isPriority      Boolean  @default(false)
-  isDefault       Boolean  @default(false)
-  description     String?
-  features        String[] // list of features
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-
-  Vendors         Vendor[]
-
-  @@index([code])
-  @@index([isDefault])
-}
-
-// ============================================
 // NEW: DAILY PRODUCT PRICING (MANDI RATES)
 // ============================================
 
 model DailyProductPrice {
-  id          String   @id @default(cuid())
-  productId   String
-  date        DateTime @db.Date
+  id        String   @id @default(cuid())
+  productId String
+  date      DateTime @db.Date
 
-  basePrice   Int      // in paise
-  varianceMin Int      // in paise (negative allowed)
-  varianceMax Int      // in paise
+  basePrice   Int // in paise
+  varianceMin Int // in paise (negative allowed)
+  varianceMax Int // in paise
 
   marketCondition String? // HIGH_DEMAND, NORMAL, SURPLUS
   notes           String?
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  Product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  Product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   @@unique([productId, date])
   @@index([date])
@@ -625,7 +621,7 @@ model DailyProductPrice {
 // ============================================
 
 enum PriceStatus {
-  PENDING      // Only indicative prices set
-  FINALIZED    // Final prices applied after mandi rates
-  LOCKED       // Cannot be changed
+  PENDING // Only indicative prices set
+  FINALIZED // Final prices applied after mandi rates
+  LOCKED // Cannot be changed
 }
