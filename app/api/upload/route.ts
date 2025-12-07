@@ -10,11 +10,22 @@ import { existsSync } from "fs";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 
+// Disable body parsing for file uploads
+export const config = {
+  api: {
+    bodyParser: false,
+  },
+};
+
 export async function POST(request: NextRequest) {
   try {
+    console.log("Upload API called");
+
     const session = await getServerSession(authOptions);
+    console.log("Session:", session?.user?.email);
 
     if (!session?.user?.id) {
+      console.log("Unauthorized: No session");
       return NextResponse.json(
         { error: "Unauthorized" },
         { status: 401 }
@@ -24,7 +35,10 @@ export async function POST(request: NextRequest) {
     const formData = await request.formData();
     const file = formData.get("file") as File;
 
+    console.log("File received:", file?.name, file?.type, file?.size);
+
     if (!file) {
+      console.log("No file in form data");
       return NextResponse.json(
         { error: "No file uploaded" },
         { status: 400 }
@@ -64,6 +78,7 @@ export async function POST(request: NextRequest) {
     // Save file
     const filepath = join(uploadDir, filename);
     await writeFile(filepath, buffer);
+    console.log("File saved successfully:", filepath);
 
     // Return the public URL
     const imageUrl = `/uploads/${filename}`;
@@ -76,8 +91,9 @@ export async function POST(request: NextRequest) {
 
   } catch (error: any) {
     console.error("Upload error:", error);
+    console.error("Error stack:", error.stack);
     return NextResponse.json(
-      { error: "Failed to upload file" },
+      { error: error.message || "Failed to upload file" },
       { status: 500 }
     );
   }
