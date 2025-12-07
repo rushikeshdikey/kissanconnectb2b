@@ -4,8 +4,9 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { writeFile } from "fs/promises";
+import { writeFile, mkdir } from "fs/promises";
 import { join } from "path";
+import { existsSync } from "fs";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 
@@ -54,10 +55,14 @@ export async function POST(request: NextRequest) {
     const originalName = file.name.replace(/[^a-zA-Z0-9.-]/g, "_");
     const filename = `${timestamp}_${originalName}`;
 
-    // Save to public/uploads directory
+    // Ensure uploads directory exists
     const uploadDir = join(process.cwd(), "public", "uploads");
-    const filepath = join(uploadDir, filename);
+    if (!existsSync(uploadDir)) {
+      await mkdir(uploadDir, { recursive: true });
+    }
 
+    // Save file
+    const filepath = join(uploadDir, filename);
     await writeFile(filepath, buffer);
 
     // Return the public URL
