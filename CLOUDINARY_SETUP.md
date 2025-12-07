@@ -36,9 +36,7 @@ After signing in:
 Add to your `.env.local` file:
 
 ```env
-CLOUDINARY_CLOUD_NAME="your_cloud_name_here"
-CLOUDINARY_API_KEY="your_api_key_here"
-CLOUDINARY_API_SECRET="your_api_secret_here"
+
 ```
 
 #### For Vercel Production:
