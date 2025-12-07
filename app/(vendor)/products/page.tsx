@@ -58,8 +58,6 @@ export default function ProductsPage() {
   );
   const [sortBy, setSortBy] = useState<SortOption>("newest");
   const [selectedGrades, setSelectedGrades] = useState<GradeFilter[]>([]);
-  const [minPrice, setMinPrice] = useState<string>("");
-  const [maxPrice, setMaxPrice] = useState<string>("");
   const [inStockOnly, setInStockOnly] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
@@ -95,7 +93,7 @@ export default function ProductsPage() {
 
   useEffect(() => {
     applyFiltersAndSort();
-  }, [products, sortBy, selectedGrades, minPrice, maxPrice, inStockOnly]);
+  }, [products, sortBy, selectedGrades, inStockOnly]);
 
   const fetchCategories = async () => {
     try {
@@ -150,14 +148,6 @@ export default function ProductsPage() {
       result = result.filter((p) =>
         p.grade && selectedGrades.includes(p.grade as GradeFilter)
       );
-    }
-
-    // Apply price range filter
-    if (minPrice) {
-      result = result.filter((p) => p.basePrice >= parseFloat(minPrice));
-    }
-    if (maxPrice) {
-      result = result.filter((p) => p.basePrice <= parseFloat(maxPrice));
     }
 
     // Apply stock filter
@@ -215,16 +205,12 @@ export default function ProductsPage() {
 
   const clearFilters = () => {
     setSelectedGrades([]);
-    setMinPrice("");
-    setMaxPrice("");
     setInStockOnly(false);
     setSortBy("newest");
   };
 
   const activeFiltersCount =
     selectedGrades.length +
-    (minPrice ? 1 : 0) +
-    (maxPrice ? 1 : 0) +
     (inStockOnly ? 1 : 0);
 
   const FilterSection = () => (
@@ -270,27 +256,6 @@ export default function ProductsPage() {
               </label>
             </div>
           ))}
-        </div>
-      </div>
-
-      {/* Price Range */}
-      <div>
-        <Label className="text-sm font-semibold mb-3 block">Price Range (₹)</Label>
-        <div className="flex gap-2">
-          <Input
-            type="number"
-            placeholder="Min"
-            value={minPrice}
-            onChange={(e) => setMinPrice(e.target.value)}
-            className="w-full"
-          />
-          <Input
-            type="number"
-            placeholder="Max"
-            value={maxPrice}
-            onChange={(e) => setMaxPrice(e.target.value)}
-            className="w-full"
-          />
         </div>
       </div>
 

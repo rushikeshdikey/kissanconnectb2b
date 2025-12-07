@@ -59,7 +59,7 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
     unit: "KG",
     minimumOrder: "",
     stockQuantity: "",
-    grade: "",
+    grade: "none",
     origin: "",
   });
 
@@ -90,7 +90,7 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
         unit: product.unit,
         minimumOrder: product.minimumOrder.toString(),
         stockQuantity: product.stockQuantity.toString(),
-        grade: product.grade || "",
+        grade: product.grade || "none",
         origin: product.origin || "",
       });
     } catch (error: any) {
@@ -140,7 +140,7 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
       setLoading(true);
 
       const res = await fetch(`/api/supplier/products/${params.id}`, {
-        method: "PATCH",
+        method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: formData.name,
