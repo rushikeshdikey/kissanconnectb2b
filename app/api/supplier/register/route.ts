@@ -88,6 +88,10 @@ export async function POST(req: NextRequest) {
             state: validatedData.state,
             pincode: validatedData.pincode,
           },
+          // Also set top-level location fields for filtering
+          city: validatedData.city,
+          state: validatedData.state,
+          pincode: validatedData.pincode,
           deliveryRadius: validatedData.deliveryRadius,
           minOrderValue: validatedData.minOrderValue,
           isVerified: false,
