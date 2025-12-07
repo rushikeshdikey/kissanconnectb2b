@@ -389,6 +389,7 @@ async function main() {
         ...pd,
         slug: `${pd.slug}-nagpur`,
         supplierId: nagpurSupplier.id,
+        origin: "Nagpur", // Override with city name
         stockQuantity: 500,
         isActive: true,
         isInStock: true,
@@ -406,6 +407,7 @@ async function main() {
         ...pd,
         slug: `${pd.slug}-pune`,
         supplierId: puneSupplier.id,
+        origin: "Pune", // Override with city name
         stockQuantity: 600,
         isActive: true,
         isInStock: true,
