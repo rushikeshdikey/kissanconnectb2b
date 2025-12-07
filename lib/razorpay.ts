@@ -1,16 +1,26 @@
 import Razorpay from "razorpay";
 
-// Initialize Razorpay instance
-export const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID || "",
-  key_secret: process.env.RAZORPAY_KEY_SECRET || "",
-});
+/**
+ * Get Razorpay instance (lazy initialization)
+ */
+function getRazorpayInstance() {
+  if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
+    throw new Error("Razorpay credentials not configured");
+  }
+
+  return new Razorpay({
+    key_id: process.env.RAZORPAY_KEY_ID,
+    key_secret: process.env.RAZORPAY_KEY_SECRET,
+  });
+}
 
 /**
  * Create a Razorpay order
  */
 export async function createRazorpayOrder(amount: number, orderId: string) {
   try {
+    const razorpay = getRazorpayInstance();
+
     const options = {
       amount: amount, // amount in paise
       currency: "INR",
@@ -56,6 +66,7 @@ export function verifyRazorpaySignature(
  */
 export async function captureRazorpayPayment(paymentId: string, amount: number) {
   try {
+    const razorpay = getRazorpayInstance();
     const payment = await razorpay.payments.capture(paymentId, amount, "INR");
     return payment;
   } catch (error) {
@@ -69,6 +80,7 @@ export async function captureRazorpayPayment(paymentId: string, amount: number) 
  */
 export async function getPaymentDetails(paymentId: string) {
   try {
+    const razorpay = getRazorpayInstance();
     const payment = await razorpay.payments.fetch(paymentId);
     return payment;
   } catch (error) {
