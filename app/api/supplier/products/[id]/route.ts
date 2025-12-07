@@ -139,7 +139,7 @@ export async function PUT(
       },
     });
 
-    console.log(\`Product \${updatedProduct.id} updated by supplier \${supplier.id}\`);
+    console.log(`Product ${updatedProduct.id} updated by supplier ${supplier.id}`);
 
     return NextResponse.json({
       success: true,
@@ -208,7 +208,7 @@ export async function DELETE(
       },
     });
 
-    console.log(\`Product \${params.id} deactivated by supplier \${supplier.id}\`);
+    console.log(`Product ${params.id} deactivated by supplier ${supplier.id}`);
 
     return NextResponse.json({
       success: true,
