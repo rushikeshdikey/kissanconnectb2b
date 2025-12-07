@@ -165,46 +165,27 @@ export async function GET(req: NextRequest) {
 
     console.log(`Returning ${products.length} products for vendor`);
 
-    // Enrich products with daily price information (indicative pricing with variance)
-    const enrichedProducts = await Promise.all(
-      products.map(async (product) => {
-        try {
-          const priceInfo = await getDailyProductPrice(product.id);
-          return {
-            ...product,
-            category: product.Category,
-            supplier: product.Supplier,
-            // Add indicative pricing information
-            indicativePrice: priceInfo.displayPrice,
-            priceVariance: {
-              min: priceInfo.varianceMin,
-              max: priceInfo.varianceMax,
-            },
-            priceRange: {
-              min: priceInfo.priceRange.min,
-              max: priceInfo.priceRange.max,
-            },
-          };
-        } catch (error) {
-          console.error(`Error fetching price for product ${product.id}:`, error);
-          // Fallback to base price if daily price fetch fails
-          return {
-            ...product,
-            category: product.Category,
-            supplier: product.Supplier,
-            indicativePrice: product.basePrice,
-            priceVariance: {
-              min: -400, // Default ±₹4
-              max: 400,
-            },
-            priceRange: {
-              min: product.basePrice - 400,
-              max: product.basePrice + 400,
-            },
-          };
-        }
-      })
-    );
+    // PERFORMANCE OPTIMIZATION: Skip per-product daily price queries for initial load
+    // Use base price with default variance instead
+    // Daily prices can be fetched on-demand for individual products if needed
+    const enrichedProducts = products.map((product) => {
+      const defaultVariance = 400; // ±₹4 in paise
+      return {
+        ...product,
+        category: product.Category,
+        supplier: product.Supplier,
+        // Use base price for fast initial load
+        indicativePrice: product.basePrice,
+        priceVariance: {
+          min: -defaultVariance,
+          max: defaultVariance,
+        },
+        priceRange: {
+          min: product.basePrice - defaultVariance,
+          max: product.basePrice + defaultVariance,
+        },
+      };
+    });
 
     return NextResponse.json({
       products: enrichedProducts,
