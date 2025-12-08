@@ -1123,70 +1123,70 @@ export default function HomePage() {
           {/* Steps for Vendors */}
           {activeTab === "vendor" && (
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {/* Step 1 */}
-            <Card className="relative bg-gradient-to-br from-green-500 to-green-600 text-white border-none shadow-xl hover:shadow-2xl transition-shadow">
-              <CardContent className="p-8">
-                <div className="text-7xl mb-6 text-center">🥬</div>
-                <div className="bg-white text-green-600 rounded-full w-14 h-14 flex items-center justify-center text-2xl font-bold mb-4 mx-auto shadow-lg">
-                  1
-                </div>
-                <h3 className="text-xl font-bold mb-3 text-center">
-                  {t.howItWorks.vendorStep1Title[lang]}
-                </h3>
-                <p className="text-green-50 text-center text-sm">
-                  {t.howItWorks.vendorStep1Desc[lang]}
-                </p>
-              </CardContent>
-            </Card>
+              {/* Step 1 */}
+              <Card className="relative bg-gradient-to-br from-green-500 to-green-600 text-white border-none shadow-xl hover:shadow-2xl transition-shadow">
+                <CardContent className="p-8">
+                  <div className="text-7xl mb-6 text-center">🥬</div>
+                  <div className="bg-white text-green-600 rounded-full w-14 h-14 flex items-center justify-center text-2xl font-bold mb-4 mx-auto shadow-lg">
+                    1
+                  </div>
+                  <h3 className="text-xl font-bold mb-3 text-center">
+                    {t.howItWorks.vendorStep1Title[lang]}
+                  </h3>
+                  <p className="text-green-50 text-center text-sm">
+                    {t.howItWorks.vendorStep1Desc[lang]}
+                  </p>
+                </CardContent>
+              </Card>
 
-            {/* Step 2 */}
-            <Card className="relative bg-gradient-to-br from-blue-500 to-blue-600 text-white border-none shadow-xl hover:shadow-2xl transition-shadow">
-              <CardContent className="p-8">
-                <div className="text-7xl mb-6 text-center">📦</div>
-                <div className="bg-white text-blue-600 rounded-full w-14 h-14 flex items-center justify-center text-2xl font-bold mb-4 mx-auto shadow-lg">
-                  2
-                </div>
-                <h3 className="text-xl font-bold mb-3 text-center">
-                  {t.howItWorks.vendorStep2Title[lang]}
-                </h3>
-                <p className="text-blue-50 text-center text-sm">
-                  {t.howItWorks.vendorStep2Desc[lang]}
-                </p>
-              </CardContent>
-            </Card>
+              {/* Step 2 */}
+              <Card className="relative bg-gradient-to-br from-blue-500 to-blue-600 text-white border-none shadow-xl hover:shadow-2xl transition-shadow">
+                <CardContent className="p-8">
+                  <div className="text-7xl mb-6 text-center">📦</div>
+                  <div className="bg-white text-blue-600 rounded-full w-14 h-14 flex items-center justify-center text-2xl font-bold mb-4 mx-auto shadow-lg">
+                    2
+                  </div>
+                  <h3 className="text-xl font-bold mb-3 text-center">
+                    {t.howItWorks.vendorStep2Title[lang]}
+                  </h3>
+                  <p className="text-blue-50 text-center text-sm">
+                    {t.howItWorks.vendorStep2Desc[lang]}
+                  </p>
+                </CardContent>
+              </Card>
 
-            {/* Step 3 */}
-            <Card className="relative bg-gradient-to-br from-orange-500 to-orange-600 text-white border-none shadow-xl hover:shadow-2xl transition-shadow">
-              <CardContent className="p-8">
-                <div className="text-7xl mb-6 text-center">💳</div>
-                <div className="bg-white text-orange-600 rounded-full w-14 h-14 flex items-center justify-center text-2xl font-bold mb-4 mx-auto shadow-lg">
-                  3
-                </div>
-                <h3 className="text-xl font-bold mb-3 text-center">
-                  {t.howItWorks.vendorStep3Title[lang]}
-                </h3>
-                <p className="text-orange-50 text-center text-sm">
-                  {t.howItWorks.vendorStep3Desc[lang]}
-                </p>
-              </CardContent>
-            </Card>
+              {/* Step 3 */}
+              <Card className="relative bg-gradient-to-br from-orange-500 to-orange-600 text-white border-none shadow-xl hover:shadow-2xl transition-shadow">
+                <CardContent className="p-8">
+                  <div className="text-7xl mb-6 text-center">💳</div>
+                  <div className="bg-white text-orange-600 rounded-full w-14 h-14 flex items-center justify-center text-2xl font-bold mb-4 mx-auto shadow-lg">
+                    3
+                  </div>
+                  <h3 className="text-xl font-bold mb-3 text-center">
+                    {t.howItWorks.vendorStep3Title[lang]}
+                  </h3>
+                  <p className="text-orange-50 text-center text-sm">
+                    {t.howItWorks.vendorStep3Desc[lang]}
+                  </p>
+                </CardContent>
+              </Card>
 
-            {/* Step 4 */}
-            <Card className="relative bg-gradient-to-br from-purple-500 to-purple-600 text-white border-none shadow-xl hover:shadow-2xl transition-shadow">
-              <CardContent className="p-8">
-                <div className="text-7xl mb-6 text-center">🚚</div>
-                <div className="bg-white text-purple-600 rounded-full w-14 h-14 flex items-center justify-center text-2xl font-bold mb-4 mx-auto shadow-lg">
-                  4
-                </div>
-                <h3 className="text-xl font-bold mb-3 text-center">
-                  {t.howItWorks.vendorStep4Title[lang]}
-                </h3>
-                <p className="text-purple-50 text-center text-sm">
-                  {t.howItWorks.vendorStep4Desc[lang]}
-                </p>
-              </CardContent>
-            </Card>
-          </div>
+              {/* Step 4 */}
+              <Card className="relative bg-gradient-to-br from-purple-500 to-purple-600 text-white border-none shadow-xl hover:shadow-2xl transition-shadow">
+                <CardContent className="p-8">
+                  <div className="text-7xl mb-6 text-center">🚚</div>
+                  <div className="bg-white text-purple-600 rounded-full w-14 h-14 flex items-center justify-center text-2xl font-bold mb-4 mx-auto shadow-lg">
+                    4
+                  </div>
+                  <h3 className="text-xl font-bold mb-3 text-center">
+                    {t.howItWorks.vendorStep4Title[lang]}
+                  </h3>
+                  <p className="text-purple-50 text-center text-sm">
+                    {t.howItWorks.vendorStep4Desc[lang]}
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
           )}
 
           {/* Steps for Suppliers */}
@@ -1646,15 +1646,15 @@ export default function HomePage() {
             {lang === "en"
               ? "Ready to Get Started?"
               : lang === "hi"
-              ? "शुरू करने के लिए तैयार हैं?"
-              : "सुरुवात करायला तयार आहात?"}
+                ? "शुरू करने के लिए तैयार हैं?"
+                : "सुरुवात करायला तयार आहात?"}
           </h2>
           <p className="text-xl mb-12 text-green-100">
             {lang === "en"
               ? "Join VEEGIE today and transform your vegetable business"
               : lang === "hi"
-              ? "आज ही किसान B2B Connect में शामिल हों और अपने सब्जी व्यवसाय को बदलें"
-              : "आज किसान B2B Connect मध्ये सामील व्हा आणि तुमचा भाजी व्यवसाय बदला"}
+                ? "आज ही किसान B2B Connect में शामिल हों और अपने सब्जी व्यवसाय को बदलें"
+                : "आज किसान B2B Connect मध्ये सामील व्हा आणि तुमचा भाजी व्यवसाय बदला"}
           </p>
 
           <div className="flex flex-col sm:flex-row gap-6 justify-center">
@@ -1685,8 +1685,8 @@ export default function HomePage() {
               {lang === "en"
                 ? "Need Help?"
                 : lang === "hi"
-                ? "मदद चाहिए?"
-                : "मदत हवी आहे?"}
+                  ? "मदद चाहिए?"
+                  : "मदत हवी आहे?"}
             </p>
             <a
               href="tel:+917775879463"
